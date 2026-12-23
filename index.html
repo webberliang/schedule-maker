@@ -10,8 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="時間表">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+<link rel="icon" type="image/png" href="icon-192.png?v=5">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
@@ -104,8 +105,8 @@ a:hover{text-decoration:underline}
 header{background:var(--card);border-bottom:1px solid var(--rule)}
 header .in{padding-block:12px 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px}
-.brand-dot{width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,#0EA5E9,#10B981);flex:none}
+.brand{display:flex;align-items:center;gap:8px}
+.brand-ico{width:22px;height:22px;border-radius:6px;flex:none;display:block}
 h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}
 .ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #stat{
@@ -186,7 +187,14 @@ main{padding-block:14px 96px}
   width:auto;min-height:30px;height:30px;padding:0 8px;font-size:12.5px;border-radius:6px;
 }
 .tools input[type=text]{width:140px;flex:0 1 180px}
-.tools-right{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tools-right{margin-left:auto;display:flex;align-items:center;gap:2px}
+.tools-right .hist-btn{
+  width:30px;min-height:30px;padding:0;border-radius:6px;border:1px solid transparent;
+  background:transparent;color:var(--ink);
+}
+.tools-right .hist-btn:hover:not(:disabled){background:var(--soft)}
+.tools-right .hist-btn:disabled{opacity:.32}
+.tools-right .hist-btn svg{width:16px;height:16px;display:block}
 .tools-meta{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   margin-top:6px;padding-inline:2px;font-size:12px;color:var(--mute);
@@ -462,7 +470,7 @@ details[open] summary::before{content:'▾'}
 <body>
 <header><div class="in">
   <div class="top">
-    <div class="brand"><span class="brand-dot" aria-hidden="true"></span><h1>時間表</h1></div>
+    <div class="brand"><img class="brand-ico" src="favicon.svg?v=5" alt="" aria-hidden="true"><h1>時間表</h1></div>
     <span class="ac"><span id="stat" role="status">讀取中…</span><button id="acct" hidden>開啟同步</button></span>
   </div>
   <div class="bar-row">
@@ -600,7 +608,7 @@ function up(d){
   if(d.rows)d.rows=d.rows.flatMap(x=>{const o=OLD[x.id];return o&&x.n===o[0]?[{id:x.id,n:x.id.slice(1)+'點'},{id:o[1],n:o[1].slice(1)+'點'}]:[x]});
   d.v=2;return d;
 }
-let docs={},week=monday(),tab='time',day=(new Date().getDay()+6)%7,brush='edit',bslot='',bfree='',ready=false,hist=[];
+let docs={},week=monday(),tab='time',day=(new Date().getDay()+6)%7,brush='edit',bslot='',bfree='',ready=false,hist=[],future=[];
 const cfg=()=>docs.config?.subjects?docs.config:DEF;
 const key=w=>'w'+w;
 const blank=()=>({v:2,cells:{},own:'',plan:{},log:{}});
@@ -654,7 +662,7 @@ const keep=()=>{persist();LS.set(BK,base)};
 function apply(id,v){
   if(same(docs[id]||{del:true},v))return false;
   if(v.del)delete docs[id];else docs[id]=up(clone(v));
-  hist=hist.filter(h=>key(h.w)!==id);return true;
+  hist=hist.filter(h=>key(h.w)!==id);future=future.filter(h=>key(h.w)!==id);return true;
 }
 async function gh(m,path,o={}){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);let r;
@@ -790,7 +798,7 @@ async function outDlg(){
   dc.innerHTML=`<h2 id="dct">中斷連接</h2><p class="hint">這台裝置會停止同步，並刪除存在這裡的 Token。GitHub 上的進度不受影響。</p><label class="ck"><input type="checkbox" id="wipe">同時清除這台裝置上的內容</label>${n?`<p class="err">有 ${n} 份內容還沒同步到 GitHub，清除的話會遺失這些修改。</p>`:''}<div class="ft"><button data-x>取消</button><button class="go" data-ok>中斷連接</button></div>`;
   dc.oninput=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=$('#wipe').checked;dc.close();if(!('ok'in b.dataset))return;
     clearTimeout(pt);clearTimeout(rt);me=null;err='';bad=false;LS.del(GK);
-    if(w){base={};LS.del(BK);LS.del(OK);docs={};hist=[];persist()}
+    if(w){base={};LS.del(BK);LS.del(OK);docs={};hist=[];future=[];persist()}
     render();status();toast('已中斷連接')};
   dc.showModal();
 }
@@ -799,7 +807,7 @@ addEventListener('online',()=>{status();sync()});addEventListener('offline',()=>
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake();else if(me&&todo().length){clearTimeout(pt);sync()}});
 setInterval(()=>{if(!document.hidden&&!err)sync()},20000);
 function startCloud(){const m=LS.get(GK);if(m?.repo&&m?.token)join(m)}
-addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){docs=LS.get(KEY)||{};hist=[];refresh()}if(e.key===BK)base=LS.get(BK)||{};if(e.key===GK){const m=LS.get(GK);if(!m){me=null;status()}else if(m.token!==me?.token||m.repo!==me?.repo)join(m)}});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){docs=LS.get(KEY)||{};hist=[];future=[];refresh()}if(e.key===BK)base=LS.get(BK)||{};if(e.key===GK){const m=LS.get(GK);if(!m){me=null;status()}else if(m.token!==me?.token||m.repo!==me?.repo)join(m)}});
 
 let later=false,popKey='';
 const typing=()=>document.activeElement?.matches?.('main textarea,main input[type=number],#pop input')||$('#dc').open||!$('#pop').hidden;
@@ -821,9 +829,20 @@ function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
-/* ---------- 復原 ---------- */
-const mark=()=>{hist.push({w:week,b:clone(W())});if(hist.length>40)hist.shift()};
-function undo(){const h=hist.pop();if(!h){$('#toast').hidden=true;return}week=h.w;docs[key(week)]=h.b;touch(key(week));$('#toast').hidden=true;closePop();render()}
+/* ---------- 返回 / 往前（Undo / Redo） ---------- */
+const mark=()=>{hist.push({w:week,b:clone(W())});if(hist.length>40)hist.shift();future=[]};
+function undo(){
+  const h=hist.pop();if(!h){$('#toast').hidden=true;return}
+  future.push({w:h.w,b:clone({...blank(),...docs[key(h.w)]})});
+  if(future.length>40)future.shift();
+  week=h.w;docs[key(week)]=h.b;touch(key(week));$('#toast').hidden=true;closePop();render();
+}
+function redo(){
+  const f=future.pop();if(!f)return;
+  hist.push({w:f.w,b:clone({...blank(),...docs[key(f.w)]})});
+  if(hist.length>40)hist.shift();
+  week=f.w;docs[key(week)]=f.b;touch(key(week));$('#toast').hidden=true;closePop();render();
+}
 let tt;function toast(t,u){$('#toast span').textContent=t;$('#toast button').hidden=!u;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
 $('#toast button').onclick=undo;
 
@@ -879,10 +898,12 @@ function rTools(){
     ['miss','沒照進度','b-miss','<span class="dot dot-miss"></span>'],
     ['x','擦掉','',''],
   ];
+  const ICO_BACK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.5"/><path d="M9.5 5L4.5 10L9.5 15"/></svg>';
+  const ICO_FWD='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10H15.5"/><path d="M10.5 5L15.5 10L10.5 15"/></svg>';
   $('#tools').innerHTML=`<div class="tools-grp">${B.map(([k,n,c,ic])=>`<button data-b="${k}" class="${c}" aria-pressed="${brush===k}">${ic}${n}</button>`).join('')}</div>`
    +(brush==='r'?`<span class="tools-sep"></span><select id="bslot" aria-label="讀哪一科"><option value="">不指定科目</option>${slots().map(s=>`<option value="${s.id}" ${s.id===bslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select>`:'')
    +(brush==='o'?`<span class="tools-sep"></span><input type="text" id="bfree" aria-label="自由格要填的字" placeholder="輸入事件文字…" maxlength="40" value="${esc(bfree)}">`:'')
-   +`<div class="tools-right"><button id="undo" ${hist.length?'':'disabled'}>復原</button></div>`;
+   +`<div class="tools-right"><button id="undo" class="hist-btn" aria-label="返回上一步" title="返回上一步 (Ctrl+Z)" ${hist.length?'':'disabled'}>${ICO_BACK}</button><button id="redo" class="hist-btn" aria-label="往前重做" title="往前重做 (Ctrl+Shift+Z)" ${future.length?'':'disabled'}>${ICO_FWD}</button></div>`;
   const slName=brush==='r'&&bslot?`（${slotOf(bslot)?.n||''}）`:'';
   const hintMap={
     edit:'編輯模式：單擊或雙擊格子編輯科目、備註與進度狀態',
@@ -984,12 +1005,12 @@ $('#fillCls').onclick=()=>{mark();const w=edit();seedClasses(w,true);commit();re
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.closest('main'))return;
   if(t.matches('textarea'))grow(t);
-  if(t.dataset.p){const w=edit(),p=t.dataset.p.split('.');hist=hist.filter(h=>h.w!==week);
+  if(t.dataset.p){const w=edit(),p=t.dataset.p.split('.');hist=hist.filter(h=>h.w!==week);future=future.filter(h=>h.w!==week);
     if(p[0]==='own')w.own=t.value;
     else{const l=w.log[p[1]]??={};l[p[2]]=p[2]==='min'?Math.max(0,Math.min(1440,parseInt(t.value)||0)):t.value;if(p[2]==='min')rDt()}
     commit();counts()}
   const r=t.closest('[data-i]');
-  if(r){const[s,i]=r.dataset.i.split('|'),it=edit().plan[s]?.find(x=>x.id===i);if(!it)return;hist=hist.filter(h=>h.w!==week);
+  if(r){const[s,i]=r.dataset.i.split('|'),it=edit().plan[s]?.find(x=>x.id===i);if(!it)return;hist=hist.filter(h=>h.w!==week);future=future.filter(h=>h.w!==week);
     if(t.type==='checkbox'){it.d=t.checked;r.classList.toggle('d',it.d)}else it.x=t.value;commit();counts()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='bslot'){bslot=e.target.value;rTools()}});
@@ -1098,7 +1119,7 @@ function endDrag(){
   const d=drag;drag=null;
   $('#grid').classList.remove('dragging');
   if(d.changed){
-    hist.push({w:week,b:d.snap});if(hist.length>40)hist.shift();
+    hist.push({w:week,b:d.snap});if(hist.length>40)hist.shift();future=[];
     commit();rTools();counts();
   }
   lastTap=d.seen.size===1?{k:d.firstKey,at:Date.now(),changed:d.changed}:null;
@@ -1119,6 +1140,7 @@ $('main').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.b){brush=D.b;closePop();rTools();requestAnimationFrame(syncStickyTop)}
   else if(b.id==='undo')undo();
+  else if(b.id==='redo')redo();
   else if(D.c){if(brush==='edit')openPop(D.c,b)}
   else if(D.add)addItem(D.add);
   else if('del'in D){const[s,i]=b.closest('[data-i]').dataset.i.split('|');mark();const w=edit();w.plan[s]=w.plan[s].filter(x=>x.id!==i);commit();render();toast('已刪除',true)}
@@ -1225,7 +1247,11 @@ document.addEventListener('pointerdown',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&!pop.hidden)closePop();
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing()&&hist.length){e.preventDefault();undo()}
+  if((e.ctrlKey||e.metaKey)&&!typing()){
+    const k=e.key.toLowerCase();
+    if(k==='z'&&!e.shiftKey&&hist.length){e.preventDefault();undo()}
+    else if(((k==='z'&&e.shiftKey)||k==='y')&&future.length){e.preventDefault();redo()}
+  }
 });
 addEventListener('scroll',()=>{if(!pop.hidden){const a=$(`[data-c="${popKey}"]`);if(a)positionPop(a)}},{passive:true});
 
@@ -1344,7 +1370,7 @@ $('#file').onchange=async e=>{
   const N={};try{const j=JSON.parse(await f.text());if(j.app!==KEY||!obj(j.docs))throw 0;for(const id in j.docs){const d=tidy(id,j.docs[id]);if(d)N[id]=d}if(!Object.keys(N).length)throw 0}catch{return toast('這不是時間表的備份檔')}
   const w=Object.keys(N).filter(k=>k[0]==='w').length,t=Object.keys(N).filter(k=>k.startsWith('t_')).length;
   dc.innerHTML=`<h2 id="dct">還原備份</h2><p>備份裡有 ${w} 週、${t} 個模板${N.config?'，還有科目和時段設定':''}。</p><p class="hint">這台裝置上相同的週、模板和設定會被備份取代，其他內容會保留。</p><div class="ft"><button data-x>取消</button><button class="go" data-ok>還原</button></div>`;
-  dc.oninput=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ok'in b.dataset){Object.assign(docs,N);for(const id in N){if((/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id))&&filled(docs[id])){seedClasses(docs[id],true);migrateMissed(docs[id])}docs[id].at=Date.now()}hist=[];persist();queue();toast('已還原')}dc.close();render()};
+  dc.oninput=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ok'in b.dataset){Object.assign(docs,N);for(const id in N){if((/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id))&&filled(docs[id])){seedClasses(docs[id],true);migrateMissed(docs[id])}docs[id].at=Date.now()}hist=[];future=[];persist();queue();toast('已還原')}dc.close();render()};
   dc.showModal();
 };
 boot();

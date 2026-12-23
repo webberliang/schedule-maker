@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2.5"/>
+  <path d="M3.25 17C3.25 9.4 9.4 3.25 17 3.25H47C54.6 3.25 60.75 9.4 60.75 17V21H3.25V17Z" fill="#111827"/>
+  <rect x="17" y="9" width="6" height="6" rx="3" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="41" y="9" width="6" height="6" rx="3" fill="#FFFFFF" opacity="0.9"/>
+  <!-- Top-left: Study (Sky) -->
+  <rect x="10" y="27" width="20" height="12" rx="3" fill="#E0F2FE"/>
+  <rect x="10" y="27" width="4" height="12" rx="2" fill="#0EA5E9"/>
+  <!-- Top-right: Class (Amber) -->
+  <rect x="34" y="27" width="20" height="12" rx="3" fill="#FEF3C7"/>
+  <rect x="34" y="27" width="4" height="12" rx="2" fill="#EAB308"/>
+  <!-- Bottom-left: Class+Study (Emerald) -->
+  <rect x="10" y="43" width="20" height="12" rx="3" fill="#D1FAE5"/>
+  <rect x="10" y="43" width="4" height="12" rx="2" fill="#10B981"/>
+  <!-- Bottom-right: Free (Orange) -->
+  <rect x="34" y="43" width="20" height="12" rx="3" fill="#FFEDD5"/>
+  <rect x="34" y="43" width="4" height="12" rx="2" fill="#F97316"/>
+</svg>
