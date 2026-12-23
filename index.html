@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>時間表</title>
-<meta name="description" content="極簡現代每週讀書時間表、讀書安排與進度紀錄，支援模板重複使用與 GitHub 跨裝置自動同步。">
+<meta name="description" content="極簡現代每週讀書時間表、讀書安排、死線倒數與復盤統計，支援模板重複使用與 GitHub 跨裝置自動同步。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1012" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="時間表">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
-<link rel="icon" type="image/png" href="icon-192.png?v=5">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=7">
+<link rel="icon" type="image/png" href="icon-192.png?v=7">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap">
@@ -36,7 +36,7 @@
   --accent:light-dark(#2563EB,#60A5FA);
   --accent-soft:light-dark(#EFF6FF,rgba(59,130,246,.16));
 
-  /* 低飽和事件色系：淡底 + 3px 飽和左色條 + 深色文字 */
+  /* 低飽和事件色系 */
   --cls-bg:light-dark(#FEFCE8,rgba(234,179,8,.14));
   --cls-bar:light-dark(#EAB308,#FACC15);
   --cls-ink:light-dark(#713F12,#FEF08A);
@@ -56,6 +56,10 @@
   --ok-bg:light-dark(#ECFDF5,rgba(16,185,129,.16));
   --ok-bd:light-dark(#A7F3D0,rgba(52,211,153,.35));
   --ok-ink:light-dark(#047857,#34D399);
+
+  --warn-bg:light-dark(#FFFBEB,rgba(245,158,11,.16));
+  --warn-bd:light-dark(#FDE68A,rgba(251,191,36,.38));
+  --warn-ink:light-dark(#B45309,#FCD34D);
 
   --miss-bg:light-dark(#FFF1F2,rgba(244,63,94,.16));
   --miss-bd:light-dark(#FECDD3,rgba(251,113,133,.38));
@@ -90,7 +94,7 @@ button.danger{color:var(--red);border-color:transparent;background:transparent}
 button.danger:hover:not(:disabled){background:var(--miss-bg)}
 button:disabled{opacity:.4;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-textarea,input[type=text],input[type=email],input[type=password],input[type=number],select{
+textarea,input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],select{
   width:100%;min-height:36px;border:1px solid var(--rule);border-radius:8px;background:var(--card);
   padding:6px 10px;font-size:13.5px;line-height:1.45;transition:border-color .12s,box-shadow .12s;
 }
@@ -101,7 +105,7 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- Header (Notion / Linear minimal bar) ---------- */
+/* ---------- Header ---------- */
 header{background:var(--card);border-bottom:1px solid var(--rule)}
 header .in{padding-block:12px 0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
@@ -110,21 +114,26 @@ header .in{padding-block:12px 0}
 h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}
 .ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #stat{
-  font-size:12px;color:var(--mute);background:var(--soft);padding:3px 9px;border-radius:999px;
-  display:inline-flex;align-items:center;gap:5px;font-weight:500;
+  min-height:26px;font-size:12px;color:var(--mute);background:var(--soft);border:1px solid transparent;
+  padding:2px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-weight:500;
 }
+#stat:hover:not(:disabled){border-color:var(--rule);color:var(--ink)}
 #stat::before{content:'';width:6px;height:6px;border-radius:99px;background:var(--mute)}
 #stat[data-s=ok]::before{background:var(--green)}
 #stat[data-s=busy]::before{background:var(--accent)}
 #stat[data-s=err]::before{background:var(--red)}
-#acct{min-height:30px;font-size:12.5px;padding:0 10px}
+#acct{min-height:28px;font-size:12.5px;padding:0 10px}
 
 .bar-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
 .wk{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .wk-nav{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:8px;background:var(--card);overflow:hidden}
 .wk-nav button{border:0;border-radius:0;min-height:32px;padding:0 10px;background:transparent}
 .wk-nav .ar{width:32px;padding:0;font-size:16px;color:var(--ink-2)}
-#range{font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 8px;border-inline:1px solid var(--rule);line-height:32px}
+#range{
+  font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding:0 10px;border-inline:1px solid var(--rule);min-height:32px;gap:4px;
+}
+#range::after{content:'▾';font-size:10px;color:var(--mute);margin-left:2px}
 #now{min-height:32px;font-size:12.5px;padding:0 10px}
 .tp{display:flex;align-items:center;gap:6px}
 .tp button{min-height:32px;font-size:12.5px;padding:0 11px}
@@ -132,9 +141,9 @@ h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em
 header nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
 header nav::-webkit-scrollbar{display:none}
 header nav button{
-  border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:transparent;
-  padding:8px 14px 9px;min-height:auto;color:var(--mute);font-weight:600;font-size:13.5px;
-  gap:8px;white-space:nowrap;
+  flex:none;border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:transparent;
+  padding:8px 13px 9px;min-height:auto;color:var(--mute);font-weight:600;font-size:13.5px;
+  gap:7px;white-space:nowrap;
 }
 header nav button:hover{color:var(--ink);background:var(--soft)}
 header nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);background:transparent}
@@ -144,10 +153,31 @@ header nav small{
 }
 header nav button[aria-selected=true] small{background:var(--ink);color:var(--card)}
 
+/* ---------- Deadlines Strip (考試 / 作業死線倒數) ---------- */
+.dl-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  background:var(--card);border:1px solid var(--rule);border-radius:10px;
+  padding:6px 10px;margin-bottom:10px;box-shadow:var(--shadow-sm);
+}
+.dl-lbl{font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;margin-right:2px}
+.dl-list{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1}
+.dl-pill{
+  min-height:26px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:500;
+  border:1px solid var(--rule);background:var(--soft);color:var(--ink-2);gap:5px;
+}
+.dl-pill:hover{border-color:var(--ink)}
+.dl-pill.urg-red{background:var(--miss-bg);border-color:var(--miss-bd);color:var(--miss-ink)}
+.dl-pill.urg-amber{background:var(--warn-bg);border-color:var(--warn-bd);color:var(--warn-ink)}
+.dl-pill.urg-sky{background:var(--std-bg);border-color:color-mix(in srgb,var(--std-bar) 40%,transparent);color:var(--std-ink)}
+.dl-pill b{font-weight:700;font-variant-numeric:tabular-nums}
+.dl-pill .tag{font-size:10.5px;opacity:.85}
+.dl-add{min-height:26px;padding:0 9px;border-radius:999px;font-size:12px;border-style:dashed;color:var(--mute)}
+.dl-add:hover{color:var(--ink);border-style:solid}
+
 /* ---------- Main & Empty State ---------- */
-main{padding-block:14px 96px}
+main{padding-block:12px 96px}
 .empty{
-  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;
   background:var(--card);border:1px solid var(--rule);border-radius:10px;
   padding:10px 14px;margin-bottom:12px;box-shadow:var(--shadow-sm);font-size:13.5px;
 }
@@ -157,7 +187,7 @@ main{padding-block:14px 96px}
   position:sticky;top:0;z-index:30;
   background:color-mix(in srgb,var(--bg) 92%,transparent);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  padding:8px 0 8px;margin-bottom:8px;
+  padding:6px 0 8px;margin-bottom:6px;
 }
 .tools{
   display:flex;flex-wrap:wrap;gap:4px;align-items:center;
@@ -199,24 +229,33 @@ main{padding-block:14px 96px}
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   margin-top:6px;padding-inline:2px;font-size:12px;color:var(--mute);
 }
-.active-pill{
-  display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink-2);
-}
+.active-pill{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--ink-2)}
 .wk-trk-sum{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
-.badge-ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-bd);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px}
-.badge-miss{background:var(--miss-bg);color:var(--miss-ink);border:1px solid var(--miss-bd);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px}
+.badge-ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-bd);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px;font-variant-numeric:tabular-nums}
+.badge-miss{background:var(--miss-bg);color:var(--miss-ink);border:1px solid var(--miss-bd);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px;font-variant-numeric:tabular-nums}
 
-/* ---------- Schedule Grid Card (Notion Calendar / Linear) ---------- */
+/* Mobile 3-day / 7-day view bar */
+.m-view{display:none;align-items:center;gap:4px;margin-top:6px}
+.m-view .seg-m{display:inline-flex;background:var(--soft);padding:2px;border-radius:7px;gap:2px}
+.m-view .seg-m button{min-height:26px;padding:0 9px;border:0;border-radius:5px;font-size:12px;background:transparent;color:var(--mute)}
+.m-view .seg-m button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+.m-shift{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
+.m-shift button{min-height:26px;padding:0 8px;font-size:12px;border-radius:6px}
+.m-shift span{font-size:12px;font-weight:600;color:var(--ink-2);padding-inline:4px}
+@media(max-width:719px){.m-view{display:flex}}
+
+/* ---------- Schedule Grid Card ---------- */
 .grid-card{
   background:var(--card);border:1px solid var(--rule);border-radius:12px;
   box-shadow:var(--shadow-sm);overflow-x:clip;
 }
 .grid{
   display:grid;
-  grid-template-columns:minmax(44px,62px) repeat(7,minmax(0,1fr));
+  grid-template-columns:minmax(44px,62px) repeat(var(--cols,7),minmax(0,1fr));
   user-select:none;-webkit-user-select:none;
 }
 .grid.dragging{cursor:crosshair}
+.grid.paint-touch .c{touch-action:none}
 
 /* Sticky Date Header */
 .hd{
@@ -226,8 +265,8 @@ main{padding-block:14px 96px}
   padding:9px 4px;text-align:center;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 }
-.hd:nth-child(8){border-right:0}
-.hd.hd-time{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.02em;border-right:1px solid var(--rule)}
+.hd.col-last{border-right:0}
+.hd.hd-time{font-size:11.5px;font-weight:600;color:var(--mute);letter-spacing:.02em}
 .hd.td{background:var(--today-bg)}
 .hd-top{display:flex;align-items:center;justify-content:center;gap:4px;line-height:1.1}
 .hd-dn{font-size:12px;font-weight:600;color:var(--mute)}
@@ -279,7 +318,7 @@ main{padding-block:14px 96px}
 .ev.b-b{background:var(--both-bg);--ev-bar:var(--both-bar);color:var(--both-ink)}
 .ev.b-o{background:var(--free-bg);--ev-bar:var(--free-bar);color:var(--free-ink)}
 
-/* Completed & Off-schedule states (NO black strikethrough) */
+/* Completed & Off-schedule states */
 .c.is-done .ev{opacity:.52}
 .c.is-miss .ev{opacity:.72;--ev-bar:var(--red);background-image:repeating-linear-gradient(-45deg,transparent,transparent 6px,color-mix(in srgb,var(--red) 7%,transparent) 6px,color-mix(in srgb,var(--red) 7%,transparent) 12px)}
 
@@ -302,6 +341,23 @@ main{padding-block:14px 96px}
 .ev-badge.ok{background:var(--green);color:#fff}
 .ev-badge.miss{background:var(--red);color:#fff}
 
+/* Hover 1-Click Quick-Action ✓ / ✕ (desktop pointer) */
+.ev-qa{
+  position:absolute;top:3px;right:3px;z-index:6;
+  display:none;gap:2px;background:color-mix(in srgb,var(--card) 92%,transparent);
+  border:1px solid var(--rule);border-radius:6px;padding:1px;box-shadow:var(--shadow-sm);
+}
+.ev-qa i{
+  width:18px;height:18px;border-radius:4px;font-style:normal;font-size:11px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mute);
+}
+.ev-qa i[data-qa="ok"]:hover,.ev-qa i[data-qa="ok"].on{background:var(--ok-bg);color:var(--ok-ink)}
+.ev-qa i[data-qa="miss"]:hover,.ev-qa i[data-qa="miss"].on{background:var(--miss-bg);color:var(--miss-ink)}
+@media(hover:hover) and (pointer:fine){
+  .grid:not(.dragging) .c:hover .ev-qa{display:inline-flex}
+  .grid:not(.dragging) .c:hover .ev-badge{opacity:0}
+}
+
 /* Consecutive-cell visual merge */
 .c.m-bot{padding-bottom:0;border-bottom-color:transparent}
 .c.m-top{padding-top:0}
@@ -317,7 +373,7 @@ main{padding-block:14px 96px}
 .c.pop-active .ev{box-shadow:inset 0 0 0 1.5px var(--accent)!important;z-index:4}
 .c.pop-active:not(:has(.ev)){background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
 
-/* ---------- Own time card (7 daily aligned cells) ---------- */
+/* ---------- Own time card (aligned daily cells) ---------- */
 .own-card{
   background:var(--card);border:1px solid var(--rule);border-radius:12px;
   margin-top:12px;box-shadow:var(--shadow-sm);overflow:hidden;
@@ -402,12 +458,12 @@ main{padding-block:14px 96px}
 .f{padding-block:10px;border-top:1px solid var(--rule)}
 .f:first-of-type{border-top:0;padding-top:2px}
 .f>b,.f>div:first-child b{font-size:12.5px;font-weight:600;color:var(--ink-2);display:block;margin-bottom:6px}
-.f .ln{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.f .ln{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .f .ln b{margin:0}
-.f .ln button{min-height:26px;font-size:11.5px;padding:0 8px;color:var(--accent);border-color:var(--rule)}
-.mn{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
-.mn input{width:74px!important;text-align:center;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;min-height:32px;padding:3px 6px}
-.mn button{min-height:30px;padding:0 8px;font-size:12px}
+.f .ln button{min-height:24px;font-size:11px;padding:0 7px;color:var(--accent);border-color:var(--rule)}
+.mn{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px}
+.mn input{width:68px!important;text-align:center;font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;min-height:30px;padding:3px 6px}
+.mn button{min-height:28px;padding:0 7px;font-size:11.5px}
 
 .st{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
 .st button{min-height:30px;padding:3px 6px;font-size:12px;border-radius:7px}
@@ -422,6 +478,46 @@ main{padding-block:14px 96px}
   .f textarea{min-height:68px;font-size:12.5px}
 }
 
+/* ---------- Stats Tab (復盤統計) ---------- */
+.st-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.st-seg{display:inline-flex;background:var(--soft);padding:3px;border-radius:8px;gap:2px}
+.st-seg button{min-height:28px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:12.5px}
+.st-seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+@media(min-width:720px){.kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow-sm)}
+.kpi small{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
+.kpi strong{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi .sub{display:block;font-size:11.5px;color:var(--mute);margin-top:4px}
+.insight{
+  background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);
+  border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px;color:var(--ink-2);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.st-grid{display:grid;gap:12px}
+@media(min-width:860px){.st-grid{grid-template-columns:1fr 1fr}}
+.st-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow-sm)}
+.st-card h3{margin:0 0 10px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.st-card h3 small{font-size:11.5px;font-weight:500;color:var(--mute)}
+.bar-row-s{display:grid;grid-template-columns:56px minmax(0,1fr) 94px;gap:8px;align-items:center;margin-bottom:8px;font-size:12.5px}
+.bar-row-s:last-child{margin-bottom:0}
+.bar-track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;display:flex}
+.bar-ok{background:var(--green);height:100%}.bar-miss{background:var(--red);height:100%;opacity:.75}.bar-todo{background:var(--std-bar);height:100%;opacity:.4}
+.bar-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;white-space:nowrap}
+
+.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.hm-cell{border-radius:8px;padding:6px 4px;text-align:center;border:1px solid var(--rule);background:var(--soft)}
+.hm-cell b{display:block;font-size:11.5px;color:var(--ink-2)}
+.hm-cell small{display:block;font-size:11px;font-variant-numeric:tabular-nums;margin-top:2px;font-weight:600}
+
+.trend{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:6px;align-items:end;padding:8px 2px 4px;overflow-x:auto;overflow-y:hidden}
+.tr-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:142px;justify-content:flex-end;border:0;background:transparent;padding:4px 2px;border-radius:8px;min-height:auto}
+.tr-col:hover{background:var(--soft)}
+.tr-col.cur{background:var(--accent-soft)}
+.tr-stack{width:22px;display:flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;background:var(--soft)}
+.tr-col small{font-size:10.5px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-col span.pct{font-size:10.5px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
+
 /* ---------- Settings / Sync / Backup footer cards ---------- */
 .foot-grid{display:grid;gap:12px;margin-top:24px}
 @media(min-width:760px){.foot-grid{grid-template-columns:1fr 1fr}}
@@ -432,16 +528,28 @@ main{padding-block:14px 96px}
 .bt{display:inline-flex;align-items:center;min-height:34px;border:1px solid var(--rule);border-radius:8px;padding:0 12px;color:var(--ink);font-size:13px;font-weight:500;text-decoration:none;background:var(--card)}
 .bt:hover{background:var(--soft);text-decoration:none}
 
-/* ---------- Anchored Quick-Edit Popover (shadcn / Linear) ---------- */
-#pop{
-  position:fixed;z-index:60;width:min(336px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;
+/* ---------- Anchored Popovers (Cell Edit & Week Jump) ---------- */
+#pop,#wkPop{
+  position:fixed;z-index:60;width:min(348px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;
   background:var(--elev);color:var(--ink);border:1px solid var(--rule);border-radius:12px;
   padding:14px;box-shadow:var(--shadow-md);
 }
-.pop-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#wkPop{width:min(300px,calc(100vw - 20px));padding:10px}
+.wk-pop-list{display:grid;gap:4px;max-height:260px;overflow:auto;margin-top:8px}
+.wk-pop-list button{
+  justify-content:space-between;padding:6px 10px;min-height:34px;border-color:transparent;background:transparent;text-align:left;
+}
+.wk-pop-list button:hover{background:var(--soft)}
+.wk-pop-list button[aria-current=true]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.wk-pop-list small{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+
+.pop-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
 .pop-hd h2{margin:0;font-size:14px;font-weight:700;letter-spacing:-.01em}
 .pop-sec{margin-top:10px}
 .pop-lbl{display:block;font-size:11.5px;font-weight:600;color:var(--mute);margin-bottom:5px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:3px;border-radius:8px;margin-bottom:8px}
+.seg2 button{min-height:26px;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:12px;padding:0 6px}
+.seg2 button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
 .seg3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:3px;border-radius:8px}
 .seg3 button{min-height:28px;border:0;border-radius:6px;background:transparent;color:var(--mute);font-size:12px;padding:0 6px}
 .seg3 button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
@@ -454,6 +562,17 @@ main{padding-block:14px 96px}
 .chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
 .chips button{min-height:28px;padding:0 2px;font-size:12px;font-weight:600;border-radius:6px;background:var(--card)}
 .chips button[aria-pressed=true]{background:var(--std-bg);border-color:var(--std-bar);color:var(--std-ink);box-shadow:0 0 0 1px var(--std-bar)}
+.pop-plan{
+  margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--soft);
+  display:flex;flex-direction:column;gap:4px;max-height:132px;overflow:auto;
+}
+.pop-plan-hd{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:600;color:var(--mute);margin-bottom:2px}
+.pop-pi{display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;padding:2px 0}
+.pop-pi.d span{opacity:.5;text-decoration:line-through}
+.pop-padd{display:flex;gap:4px;margin-top:4px}
+.pop-padd input{min-height:28px;padding:2px 8px;font-size:12px}
+.pop-padd button{min-height:28px;padding:0 8px;font-size:12px;flex:none}
+
 .step{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:8px;padding:2px;background:var(--card)}
 .step button{width:28px;min-height:26px;padding:0;border:0;border-radius:6px;font-size:15px}
 .step b{min-width:44px;text-align:center;font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -464,7 +583,7 @@ main{padding-block:14px 96px}
 /* ---------- Modal Dialog ---------- */
 dialog{
   border:1px solid var(--rule);border-radius:14px;padding:18px;
-  width:min(460px,calc(100vw - 24px));max-height:88dvh;overflow:auto;
+  width:min(480px,calc(100vw - 24px));max-height:88dvh;overflow:auto;
   background:var(--elev);color:var(--ink);box-shadow:var(--shadow-md);
 }
 dialog::backdrop{background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
@@ -485,6 +604,11 @@ details[open] summary::before{content:'▾'}
 .err{color:var(--red);font-size:12.5px;margin:8px 0 0}
 .er{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;margin-bottom:6px}
 .er button.x.sure{font-size:12px;color:var(--red);font-weight:700;width:auto;padding:0 8px}
+.dl-row{display:grid;grid-template-columns:22px minmax(0,1fr) 30px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
+.dl-row:last-child{border-bottom:0}
+.dl-row.d .dl-t{opacity:.5;text-decoration:line-through}
+.dl-form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.dl-form .full{grid-column:1 / -1}
 
 #toast{
   position:fixed;left:50%;bottom:20px;transform:translateX(-50%);
@@ -497,10 +621,12 @@ details[open] summary::before{content:'▾'}
 
 @media(max-width:600px){
   .in{padding-inline:10px}
-  .grid{grid-template-columns:42px repeat(7,minmax(0,1fr))}
+  header nav button{padding:7px 9px 8px;font-size:12.5px;gap:5px}
+  header nav small{font-size:10.5px;padding:1px 5px}
+  .grid{grid-template-columns:42px repeat(var(--cols,7),minmax(0,1fr))}
   .c{padding:2px 2px;min-height:44px}
-  .ev{padding:3px 4px}
-  .ev-title{font-size:11px}
+  .ev{padding:3px 4px 3px 7px}
+  .ev-title{font-size:11.5px}
   .ev-sub{font-size:10px}
   .tools button{padding:0 8px;font-size:12px}
 }
@@ -509,14 +635,14 @@ details[open] summary::before{content:'▾'}
 <body>
 <header><div class="in">
   <div class="top">
-    <div class="brand"><img class="brand-ico" src="favicon.svg?v=5" alt="" aria-hidden="true"><h1>時間表</h1></div>
-    <span class="ac"><span id="stat" role="status">讀取中…</span><button id="acct" hidden>開啟同步</button></span>
+    <div class="brand"><img class="brand-ico" src="favicon.svg?v=7" alt="" aria-hidden="true"><h1>時間表</h1></div>
+    <span class="ac"><button id="stat" type="button" role="status" title="點擊立即同步">讀取中…</button><button id="acct" hidden>開啟同步</button></span>
   </div>
   <div class="bar-row">
     <div class="wk">
       <div class="wk-nav">
         <button class="ar" id="prev" aria-label="前一週">‹</button>
-        <span id="range"></span>
+        <button id="range" type="button" aria-haspopup="dialog" title="點擊快速跳轉週次"></button>
         <button class="ar" id="next" aria-label="後一週">›</button>
       </div>
       <button id="now" hidden>回本週</button>
@@ -530,15 +656,18 @@ details[open] summary::before{content:'▾'}
     <button role="tab" data-tab="time">時間表<small id="n1">&nbsp;</small></button>
     <button role="tab" data-tab="plan">讀書安排<small id="n2">&nbsp;</small></button>
     <button role="tab" data-tab="log">本週紀錄<small id="n3">&nbsp;</small></button>
+    <button role="tab" data-tab="stats">復盤統計<small id="n4">&nbsp;</small></button>
   </nav>
 </div></header>
 
 <main><div class="in">
+  <div class="dl-bar" id="dlBar"></div>
   <div class="empty" id="empty" hidden><span>這週還沒填。</span><div class="sb"><button id="fillCls">填入預設課表</button><button class="go" id="copy2">複製模板</button></div></div>
 
   <section id="v-time">
     <div class="tools-wrap" id="tbWrap">
       <div class="tools" id="tools"></div>
+      <div class="m-view" id="mView"></div>
       <div class="tools-meta">
         <span class="active-pill" id="hint"></span>
         <span class="wk-trk-sum" id="trkSum"></span>
@@ -554,6 +683,7 @@ details[open] summary::before{content:'▾'}
 
   <section id="v-plan" hidden></section>
   <section id="v-log" hidden><div class="dt" id="dt"></div><div class="days" id="days"></div></section>
+  <section id="v-stats" hidden></section>
 
   <div class="foot-grid">
     <section class="bk"><h2>同步</h2><div id="sync"></div></section>
@@ -561,7 +691,7 @@ details[open] summary::before{content:'▾'}
       <h2>設定與備份</h2>
       <p class="hint" id="bkh"></p>
       <div class="sb">
-        <button id="cfg">改科目和時段名稱</button>
+        <button id="cfg">科目、時段與固定課表</button>
         <button id="exp">下載備份</button>
         <button id="imp">還原備份</button>
         <input type="file" id="file" accept=".json,application/json" hidden>
@@ -571,6 +701,7 @@ details[open] summary::before{content:'▾'}
 </div></main>
 
 <div id="pop" role="dialog" aria-modal="false" aria-labelledby="popt" hidden></div>
+<div id="wkPop" role="dialog" aria-modal="false" aria-label="快速切換週次" hidden></div>
 <dialog id="dc" aria-labelledby="dct"></dialog>
 <div id="toast" role="status" hidden><span></span><button>復原</button></div>
 
@@ -582,7 +713,8 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const DN='一二三四五六日',CIR='①②③',STATES=['未懂','有提示可做','獨立可做','隔天通過'];
 const DEF={subjects:['材','電','結','日','其他'].map((n,i)=>({id:'s'+(i+1),n})),
  rows:[['h6','6點'],['h7','7點'],['p1','1'],['p2','2'],['p3','3'],['p4','4'],['pn','n'],['p5','5'],['p6','6'],['p7','7'],['p8','8'],['p9','9'],...[18,19,20,21,22,23].map(h=>['h'+h,h+'點'])].map(([id,n])=>({id,n}))};
-/* 燒錄固定課表（若該時段已被讀書、自由事件或自訂內容佔用則自動跳過） */
+
+/* 預設固定課表（可於「設定 → 固定課表」修改或覆蓋，不再於開機時強制回填已刪除的課） */
 const DEFAULT_CLASSES={
   p3_0:'材料熱力學一 · 台達璟德',p4_0:'材料熱力學一 · 台達璟德',
   pn_0:'初級日語一 · 人社C509',p5_0:'初級日語一 · 人社C509',p6_0:'初級日語一 · 人社C509',
@@ -597,48 +729,47 @@ const DEFAULT_CLASSES={
   p5_3:'永續環境治理的設計思考 · 教103',p6_3:'永續環境治理的設計思考 · 教103',p7_3:'永續環境治理的設計思考 · 教103',
   p3_4:'結晶繞射概論 · 台達B03',p4_4:'結晶繞射概論 · 台達B03',
 };
-function seedClasses(doc,fillEmpty=true){
-  if(!doc||!doc.cells)return false;
-  let ch=false;
-  for(const[k,name]of Object.entries(DEFAULT_CLASSES)){
-    const cur=doc.cells[k];
-    if(!cur){
-      if(fillEmpty){doc.cells[k]={c:true,r:false,o:false,s:'',t:name,d:false};ch=true}
-    }else if(cur.c&&!cur.r&&!cur.o&&(!cur.t||cur.t==='上課')){
-      doc.cells[k]={...cur,t:name};ch=true;
-    }
-  }
-  return ch;
-}
-function migrateMissed(doc){
-  if(!doc||!doc.cells)return false;
-  let ch=false;
-  for(const k of Object.keys(doc.cells)){
-    const c=doc.cells[k];
-    if(c&&!c.d&&typeof c.t==='string'&&/\(未完成\)/.test(c.t)){
-      doc.cells[k]={...c,m:true,t:c.t.replace(/\s*\(未完成\)\s*/g,'').trim()};
-      ch=true;
-    }
-  }
-  return ch;
-}
-function seedAllScheduled(){
-  let any=false;
-  for(const id of Object.keys(docs)){
-    if((/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id))&&filled(docs[id])){
-      const c1=seedClasses(docs[id],true);
-      const c2=migrateMissed(docs[id]);
-      if(c1||c2){docs[id].at=Date.now();any=true}
-    }
-  }
-  if(any){persist();queue()}
-}
+
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const addD=(s,n)=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c+n)};
-const monday=()=>{const t=new Date();return ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()-(t.getDay()+6)%7))};
+const mondayOf=d=>ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7));
+const monday=()=>mondayOf(new Date());
 const md=d=>(d.getMonth()+1)+'/'+d.getDate();
 const rng=w=>md(addD(w,0))+'–'+md(addD(w,6));
 const nid=()=>Math.random().toString(36).slice(2,9);
+
+/* 精簡化 Cell 與 Log（省略 false/""/0 欄位以大幅壓縮 planner.json，保留完整向後相容） */
+function packCell(c){
+  if(!c||(!c.c&&!c.r&&!c.o&&!c.t))return null;
+  const o={};
+  if(c.c)o.c=true;
+  if(c.r)o.r=true;
+  if(c.o)o.o=true;
+  if(c.s)o.s=String(c.s);
+  if(c.t)o.t=String(c.t);
+  if(c.d)o.d=true;
+  else if(c.m)o.m=true;
+  return o;
+}
+function packLog(l){
+  if(!l)return null;
+  const o={};
+  for(const k of['plan','act','note','next','own'])if(l[k])o[k]=String(l[k]);
+  if(+l.min>0)o.min=+l.min;
+  if(+l.st>0)o.st=+l.st;
+  if(+l.trk>0)o.trk=+l.trk;
+  return Object.keys(o).length?o:null;
+}
+function packDoc(id,d){
+  if(!d||d.del)return d;
+  if(id==='config')return d;
+  const o={v:2,at:d.at||0,cells:{},own:d.own||'',plan:{},log:{}};
+  if(id[0]==='t'){o.name=d.name||'未命名模板';o.made=d.made||0}
+  for(const[k,c]of Object.entries(d.cells||{})){const p=packCell(c);if(p)o.cells[k]=p}
+  for(const[k,a]of Object.entries(d.plan||{})){if(Array.isArray(a)&&a.length)o.plan[k]=a.map(i=>({id:i.id,x:i.x||'',...(i.d?{d:true}:{d:false})}))}
+  for(const[k,l]of Object.entries(d.log||{})){const p=packLog(l);if(p)o.log[k]=p}
+  return o;
+}
 
 /* 舊版兩小時一格 → 一小時一格 */
 const OLD={h6:['6-7點','h7'],h18:['18-19點','h19'],h20:['20-21點','h21'],h22:['22-23點','h23']};
@@ -648,8 +779,15 @@ function up(d){
   if(d.rows)d.rows=d.rows.flatMap(x=>{const o=OLD[x.id];return o&&x.n===o[0]?[{id:x.id,n:x.id.slice(1)+'點'},{id:o[1],n:o[1].slice(1)+'點'}]:[x]});
   d.v=2;return d;
 }
-let docs={},week=monday(),tab='time',day=(new Date().getDay()+6)%7,brush='edit',bslot='',bfree='',ready=false,hist=[],future=[];
+
+let docs={},week=monday(),tab='time',day=(new Date().getDay()+6)%7;
+let brush='edit',bslot='',bfree='',ready=false,hist=[],future=[];
+let statsScope='all'; /* 'week' | 'all' */
+let mobView=innerWidth<600?'3d':'7d',mobStart=Math.max(0,Math.min(4,day-1));
+
 const cfg=()=>docs.config?.subjects?docs.config:DEF;
+const baseClasses=()=>docs.config?.baseClasses||DEFAULT_CLASSES;
+const deadlines=()=>Array.isArray(docs.config?.deadlines)?docs.config.deadlines:[];
 const key=w=>'w'+w;
 const blank=()=>({v:2,cells:{},own:'',plan:{},log:{}});
 const W=()=>({...blank(),...docs[key(week)]});
@@ -659,7 +797,39 @@ const slotOf=id=>slots().find(s=>s.id===id);
 const logFilled=l=>l&&['plan','act','next','own','note','st','trk'].some(k=>l[k])||l?.min>0;
 const filled=w=>!!w&&(Object.keys(w.cells||{}).length>0||!!w.own||Object.values(w.plan||{}).some(a=>a.some(i=>i.x))||Object.values(w.log||{}).some(logFilled));
 
-/* ---------- 儲存（維持原 key 以完整保留舊紀錄） ---------- */
+function applyBaseClasses(doc,fillEmpty=true){
+  if(!doc||!doc.cells)return 0;
+  let n=0;
+  for(const[k,name]of Object.entries(baseClasses())){
+    const cur=doc.cells[k];
+    if(!cur){if(fillEmpty){doc.cells[k]={c:true,t:name};n++}}
+    else if(cur.c&&!cur.r&&!cur.o&&(!cur.t||cur.t==='上課')){doc.cells[k]=packCell({...cur,t:name});n++}
+  }
+  return n;
+}
+function migrateMissed(doc){
+  if(!doc||!doc.cells)return false;
+  let ch=false;
+  for(const k of Object.keys(doc.cells)){
+    const c=doc.cells[k];
+    if(c&&!c.d&&typeof c.t==='string'&&/\(未完成\)/.test(c.t)){
+      doc.cells[k]=packCell({...c,m:true,t:c.t.replace(/\s*\(未完成\)\s*/g,'').trim()});
+      ch=true;
+    }
+  }
+  return ch;
+}
+function normalizeAll(){
+  let any=false;
+  for(const id of Object.keys(docs)){
+    if(/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id)){
+      if(migrateMissed(docs[id])){docs[id].at=Date.now();any=true}
+    }
+  }
+  if(any){persist();queue()}
+}
+
+/* ---------- 儲存與同步 ---------- */
 const KEY='semester-planner';
 const say=(t,s)=>{const el=$('#stat');el.textContent=t;el.dataset.s=s||''};
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},del(k){try{localStorage.removeItem(k)}catch{}}};
@@ -667,7 +837,6 @@ let full=false;
 function persist(){full=!LS.set(KEY,docs);status();return !full}
 function touch(id){docs[id].at=Date.now();persist();queue()}
 
-/* ---------- 同步 ---------- */
 const BK=KEY+'-base',OK=KEY+'-repo',GK=KEY+'-github',FILE='planner.json';
 let me=null,base={},first=false,err='',bad=false,busy=false,again=false,pt,rt,sha='',old=new Set(),lastPut=0;
 const stable=v=>Array.isArray(v)?v.map(stable):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])])):v;
@@ -697,11 +866,11 @@ function resolve(id,b,m,c){
   return merge3(gone?b:{},m,c,(m.at||0)>=(c.at||0));
 }
 const mineId=id=>/^(config|w\d{4}-\d\d-\d\d|t_\w+)$/.test(id);
-const todo=()=>[...new Set([...Object.keys(docs),...Object.keys(base)])].filter(id=>mineId(id)&&(docs[id]?!base[id]||base[id].del||!same(docs[id],base[id]):canDel(id)&&!base[id].del));
+const todo=()=>[...new Set([...Object.keys(docs),...Object.keys(base)])].filter(id=>mineId(id)&&(docs[id]?!base[id]||base[id].del||!same(packDoc(id,docs[id]),packDoc(id,base[id])):canDel(id)&&!base[id].del));
 const keep=()=>{persist();LS.set(BK,base)};
 function apply(id,v){
   if(same(docs[id]||{del:true},v))return false;
-  if(v.del)delete docs[id];else docs[id]=up(clone(v));
+  if(v.del)delete docs[id];else docs[id]=packDoc(id,up(clone(v)));
   hist=hist.filter(h=>key(h.w)!==id);future=future.filter(h=>key(h.w)!==id);return true;
 }
 async function gh(m,path,o={}){
@@ -719,8 +888,8 @@ async function pull(m){
   if(!j.content&&j.size>0)throw{big:true};
   let d;try{d=JSON.parse(dec(j.content||''))}catch{throw{json:true}}
   if(d?.app!==KEY||!isO(d.docs))throw{json:true};
-  const docs={};for(const id in d.docs)if(mineId(id)&&isO(d.docs[id]))docs[id]=d.docs[id].del?{del:true}:up(d.docs[id]);
-  return{sha:j.sha,docs};
+  const out={};for(const id in d.docs)if(mineId(id)&&isO(d.docs[id]))out[id]=d.docs[id].del?{del:true}:packDoc(id,up(d.docs[id]));
+  return{sha:j.sha,docs:out};
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function queue(ms=2500){if(!me)return;clearTimeout(pt);pt=setTimeout(sync,Math.max(ms,lastPut+8000-Date.now()))}
@@ -738,15 +907,19 @@ async function sync(){
       }
       if(sha&&sha!==c.sha)old.add(sha);sha=c.sha;
       for(const id of new Set([...Object.keys(c.docs),...Object.keys(docs)]))if(mineId(id)){
-        const mine=docs[id]||null,o=resolve(id,base[id],mine,c.docs[id]||null);
+        const mine=docs[id]?packDoc(id,docs[id]):null,o=resolve(id,base[id],mine,c.docs[id]||null);
         if(mine||!o.del)ch=apply(id,o)||ch;
       }
       base=clone(c.docs);keep();first=true;
       if(!todo().length)break;
-      const next={...base};for(const id of todo())next[id]=docs[id]?clone(docs[id]):{del:true};
+      const next={};
+      for(const id of Object.keys(base))if(mineId(id))next[id]=packDoc(id,clone(base[id]));
+      for(const id of todo())next[id]=docs[id]?packDoc(id,clone(docs[id])):{del:true};
       const t=new Date(),when=ymd(t)+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+      /* 壓縮為無縮排精簡 JSON，大幅降低體積讓 keepalive 生效 */
+      const payload=JSON.stringify({app:KEY,docs:next});
       try{
-        const j=await gh(m,'/contents/'+FILE,{body:JSON.stringify({message:'更新進度 '+when,content:enc(JSON.stringify({app:KEY,docs:next},null,1)),...(sha?{sha}:{})})});
+        const j=await gh(m,'/contents/'+FILE,{body:JSON.stringify({message:'更新進度 '+when,content:enc(payload),...(sha?{sha}:{})})});
         if(me!==m)return;
         if(sha)old.add(sha);sha=j.content.sha;old.delete(sha);lastPut=Date.now();base=next;keep();break;
       }catch(e){
@@ -757,7 +930,7 @@ async function sync(){
     err='';
   }catch(e){if(me===m)wait=fail(e)}
   finally{busy=false}
-  if(ch){seedAllScheduled();refresh()}
+  if(ch){normalizeAll();refresh()}
   status();
   clearTimeout(rt);
   if(me&&!bad){if(err)rt=setTimeout(sync,wait||20000);else if(again||todo().length)queue(again?0:500)}
@@ -787,13 +960,17 @@ function status(){
   else if(err)say('同步暫停','err');
   else if(busy&&!first||todo().length)say('同步中…','busy');
   else say('已同步','ok');
+  $('#stat').disabled=!me;
   $('#acct').hidden=!!me;
-  $('#bkh').textContent=me?'GitHub 上已經有一份。想多留一份時可以用。':'內容只存在這台裝置的這個瀏覽器，清除瀏覽資料會一起刪掉。';
+  $('#bkh').textContent=me?'GitHub 上已經有一份精簡壓縮備份。想多留一份時可以用。':'內容只存在這台裝置的這個瀏覽器，清除瀏覽資料會一起刪掉。';
   const k=[me?.repo,err].join();if($('#sync').dataset.k===k)return;$('#sync').dataset.k=k;
   $('#sync').innerHTML=me?`<p class="hint" style="margin:0 0 8px;overflow-wrap:anywhere">進度存在 <a href="https://github.com/${esc(me.repo)}" target="_blank" rel="noopener">${esc(me.repo)}</a></p>${err?`<p class="err" role="alert" style="margin:0 0 10px">${esc(err)}</p>`:''}
    <div class="sb">${err?'<button data-sy="retry">再試一次</button><button data-sy="in">重新連接</button>':''}<button class="go" data-sy="code">連接其他裝置</button><a class="bt" href="https://github.com/${esc(me.repo)}/commits" target="_blank" rel="noopener">看歷史版本</a><button data-sy="out">中斷連接</button></div>`
    :`<p class="hint">把進度存進你自己的 GitHub 私人 repository，手機和電腦就會自動同步。這台已經填的內容會一起帶上去。</p><button class="go" data-sy="in">連接 GitHub</button>`;
 }
+$('#stat').onclick=()=>{if(!me)return;bad=false;err='';clearTimeout(pt);sync();toast('正在立即同步…')};
+addEventListener('beforeunload',e=>{if(me&&(busy||todo().length)){e.preventDefault();e.returnValue=''}});
+
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sy]')?.dataset.sy;if(a==='in')joinDlg();if(a==='out')outDlg();if(a==='code')codeDlg();if(a==='retry'){bad=false;err='';sync()}});
 $('#acct').onclick=()=>joinDlg();
 const PRE='planner-link:';
@@ -850,7 +1027,7 @@ function startCloud(){const m=LS.get(GK);if(m?.repo&&m?.token)join(m)}
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){docs=LS.get(KEY)||{};hist=[];future=[];refresh()}if(e.key===BK)base=LS.get(BK)||{};if(e.key===GK){const m=LS.get(GK);if(!m){me=null;status()}else if(m.token!==me?.token||m.repo!==me?.repo)join(m)}});
 
 let later=false,popKey='';
-const typing=()=>document.activeElement?.matches?.('main textarea,main input[type=number],#pop input')||$('#dc').open||!$('#pop').hidden;
+const typing=()=>document.activeElement?.matches?.('main textarea,main input,select,#pop input,#wkPop input')||$('#dc').open||!$('#pop').hidden||!$('#wkPop').hidden;
 function refresh(){if(typing()){later=true;return}later=false;render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(later&&!typing())refresh()},50));
 
@@ -861,29 +1038,35 @@ function syncStickyTop(){
 if(typeof ResizeObserver!=='undefined'){
   new ResizeObserver(syncStickyTop).observe($('#tbWrap'));
 }
-addEventListener('resize',syncStickyTop);
+addEventListener('resize',()=>{syncStickyTop();if(tab==='time')rGrid()});
 
 function boot(){
-  docs=LS.get(KEY)||{};Object.values(docs).forEach(up);seedAllScheduled();ready=true;render();status();startCloud();
+  docs=LS.get(KEY)||{};
+  for(const id of Object.keys(docs))if(mineId(id))docs[id]=packDoc(id,up(docs[id]));
+  normalizeAll();
+  ready=true;render();status();startCloud();
   navigator.storage?.persist?.().catch(()=>{});
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 
-/* ---------- 返回 / 往前（Undo / Redo） ---------- */
-const mark=()=>{hist.push({w:week,b:clone(W())});if(hist.length>40)hist.shift();future=[]};
-function undo(){
-  const h=hist.pop();if(!h){$('#toast').hidden=true;return}
-  future.push({w:h.w,b:clone({...blank(),...docs[key(h.w)]})});
-  if(future.length>40)future.shift();
-  week=h.w;docs[key(week)]=h.b;touch(key(week));$('#toast').hidden=true;closePop();render();
+/* ---------- 返回 / 往前（僅快照格子或整週，文字輸入不再清空格子歷史） ---------- */
+function pushHist(type='cells',snap=null){
+  const b=snap||(type==='cells'?clone(W().cells):clone(W()));
+  hist.push({type,w:week,b});if(hist.length>40)hist.shift();future=[];
 }
-function redo(){
-  const f=future.pop();if(!f)return;
-  hist.push({w:f.w,b:clone({...blank(),...docs[key(f.w)]})});
-  if(hist.length>40)hist.shift();
-  week=f.w;docs[key(week)]=f.b;touch(key(week));$('#toast').hidden=true;closePop();render();
+const mark=(full=false)=>pushHist(full?'full':'cells');
+function restoreSnap(entry,toStack){
+  const curW={...blank(),...docs[key(entry.w)]};
+  toStack.push({type:entry.type,w:entry.w,b:entry.type==='cells'?clone(curW.cells):clone(curW)});
+  if(toStack.length>40)toStack.shift();
+  week=entry.w;
+  if(entry.type==='cells'){docs[key(week)]={...curW,cells:entry.b}}
+  else docs[key(week)]=entry.b;
+  touch(key(week));$('#toast').hidden=true;closePop();render();
 }
-let tt;function toast(t,u){$('#toast span').textContent=t;$('#toast button').hidden=!u;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
+function undo(){const h=hist.pop();if(!h){$('#toast').hidden=true;return}restoreSnap(h,future)}
+function redo(){const f=future.pop();if(!f)return;restoreSnap(f,hist)}
+let tt;function toast(t,u){$('#toast span').textContent=t;$('#toast button').hidden=!u;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,5000)}
 $('#toast button').onclick=undo;
 
 /* ---------- 時間分區與連續格合併 ---------- */
@@ -902,68 +1085,172 @@ function mergeSig(c){
   const st=c.d?'d':c.m?'m':'';
   return `${k}|${st}|${c.s||''}|${(c.t||'').trim()}`;
 }
+function findRun(R,cells,ri,d){
+  const sig=mergeSig(cells[R[ri].id+'_'+d]);
+  if(!sig)return[ri,ri];
+  let s=ri,e=ri;
+  while(s>0&&mergeSig(cells[R[s-1].id+'_'+d])===sig)s--;
+  while(e<R.length-1&&mergeSig(cells[R[e+1].id+'_'+d])===sig)e++;
+  return[s,e];
+}
+function visibleDays(){
+  if(innerWidth>=720||mobView==='7d')return[0,1,2,3,4,5,6];
+  const s=Math.max(0,Math.min(4,mobStart));
+  return[s,s+1,s+2];
+}
+
+/* ---------- 死線倒數條 ---------- */
+function daysDiff(iso){
+  const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const[a,b,c]=iso.split('-').map(Number);
+  return Math.round((new Date(a,b-1,c)-t0)/86400000);
+}
+function rDeadlines(){
+  const list=deadlines().filter(x=>!x.d&&x.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const pills=list.slice(0,8).map(x=>{
+    const df=daysDiff(x.date);
+    const urg=df<=0?'urg-red':df<=3?'urg-amber':'urg-sky';
+    const dd=df<0?`逾期 ${-df} 天`:df===0?'今天':`剩 ${df} 天`;
+    const tag=x.kind==='exam'?'考試':'作業';
+    return`<button class="dl-pill ${urg}" data-dl="${esc(x.id)}" title="點擊管理或標記完成（${esc(x.date)}）"><span class="tag">${tag}</span><span>${esc(x.title)}</span><b>${dd}</b></button>`;
+  }).join('');
+  $('#dlBar').innerHTML=`<span class="dl-lbl">死線</span><div class="dl-list">${pills||'<span style="font-size:12px;color:var(--mute)">尚未設定考試或作業死線</span>'}<button class="dl-add" id="dlMgr">＋ 新增 / 管理</button></div>`;
+}
+function openDeadlinesDlg(){
+  closePop();closeWkPop();
+  let list=clone(deadlines());
+  const saveCfg=()=>{
+    docs.config={...cfg(),v:2,deadlines:list};
+    touch('config');rDeadlines();
+  };
+  const draw=()=>{
+    const sorted=[...list].sort((a,b)=>Number(!!a.d)-Number(!!b.d)||(a.date||'').localeCompare(b.date||''));
+    dc.innerHTML=`<h2 id="dct">考試與作業死線</h2>
+      <p class="hint">勾選即可標記完成；未完成項目會在時間表頂部顯示倒數天數。</p>
+      <div id="dlItems">${sorted.length?sorted.map(x=>{
+        const df=x.date?daysDiff(x.date):null;
+        const dd=df===null?'':df<0?`逾期 ${-df} 天`:df===0?'今天':`剩 ${df} 天`;
+        return`<div class="dl-row ${x.d?'d':''}" data-id="${esc(x.id)}">
+          <input type="checkbox" ${x.d?'checked':''} aria-label="完成">
+          <div><div class="dl-t"><b>${x.kind==='exam'?'[考試] ':'[作業] '}</b>${esc(x.title)}</div><small style="color:var(--mute);font-size:11.5px">${esc(x.date)}${dd?' · '+dd:''}</small></div>
+          <button class="x" data-rm="${esc(x.id)}" aria-label="刪除">×</button>
+        </div>`;
+      }).join(''):'<p class="hint">目前沒有死線項目。</p>'}</div>
+      <h3>新增死線</h3>
+      <form id="dlF" class="dl-form">
+        <input class="full" type="text" id="dlT" placeholder="例如：電路學期末考、季風亞洲史報告" maxlength="40" required>
+        <select id="dlK"><option value="exam">考試</option><option value="hw">作業 / 報告</option></select>
+        <input type="date" id="dlD" value="${ymd(addD(ymd(new Date()),7))}" required>
+        <div class="full ft" style="margin-top:6px"><button type="button" data-x>關閉</button><button type="submit" class="go">新增</button></div>
+      </form>`;
+  };
+  draw();
+  dc.oninput=e=>{
+    const r=e.target.closest('.dl-row');
+    if(r&&e.target.type==='checkbox'){
+      const it=list.find(x=>x.id===r.dataset.id);
+      if(it){it.d=e.target.checked;saveCfg();draw()}
+    }
+  };
+  dc.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if('x'in b.dataset)return dc.close();
+    if(b.dataset.rm){list=list.filter(x=>x.id!==b.dataset.rm);saveCfg();draw()}
+  };
+  dc.onsubmit=e=>{
+    if(e.target.id!=='dlF')return;
+    e.preventDefault();
+    const title=$('#dlT').value.trim(),kind=$('#dlK').value,date=$('#dlD').value;
+    if(!title||!date)return;
+    list.push({id:nid(),title,kind,date,d:false});
+    saveCfg();draw();$('#dlT')?.focus();
+  };
+  dc.showModal();
+}
 
 /* ---------- 畫面渲染 ---------- */
 const grow=t=>{t.style.height='auto';t.style.height=Math.max(30,t.scrollHeight)+'px'};
 const growAll=()=>$$('main textarea').forEach(t=>t.offsetParent&&grow(t));
 addEventListener('resize',growAll);document.fonts?.ready.then(growAll);
-function srcWeeks(){return Object.keys(docs).filter(k=>/^w\d/.test(k)&&k!==key(week)&&filled(docs[k])).map(k=>k.slice(1)).sort().reverse()}
+function allWeeks(){return Object.keys(docs).filter(k=>/^w\d{4}-\d\d-\d\d$/.test(k)&&filled(docs[k])).map(k=>k.slice(1)).sort().reverse()}
+function srcWeeks(){return allWeeks().filter(w=>w!==week)}
 const tpls=()=>Object.keys(docs).filter(k=>/^t_/.test(k)).sort((a,b)=>(docs[b].made||0)-(docs[a].made||0));
 const prevWeek=()=>srcWeeks().find(w=>w<week);
+
+function studyStatsOf(wDoc){
+  const ok=new Set(cfg().rows.map(r=>r.id));
+  const st=Object.entries(wDoc.cells||{}).filter(([k,c])=>c.r&&ok.has(k.split('_')[0])).map(e=>e[1]);
+  const done=st.filter(c=>c.d).length;
+  const miss=st.filter(c=>c.m&&!c.d).length;
+  return{total:st.length,done,miss};
+}
 function counts(){
-  const w=W(),ok=new Set(cfg().rows.map(r=>r.id)),sl=new Set(slots().map(s=>s.id));
-  const st=Object.entries(w.cells).filter(([k,c])=>c.r&&ok.has(k.split('_')[0])).map(e=>e[1]);
+  const w=W(),s=studyStatsOf(w),sl=new Set(slots().map(x=>x.id));
   const it=Object.entries(w.plan).filter(([k])=>sl.has(k)).flatMap(e=>e[1]).filter(i=>i.x);
   const mn=Object.values(w.log).reduce((a,l)=>a+(+l.min||0),0);
-  $('#n1').textContent=st.length?`${st.filter(c=>c.d).length}/${st.length} 格`:'未排';
+  $('#n1').textContent=s.total?`讀書 ${s.done}/${s.total}`:'未排';
   $('#n2').textContent=it.length?`${it.filter(i=>i.d).length}/${it.length}`:'未填';
   $('#n3').textContent=mn+' 分';
+  /* 全部已記錄週整體達成率 */
+  let totD=0,totM=0;
+  for(const wk of allWeeks()){const q=studyStatsOf(docs[key(wk)]);totD+=q.done;totM+=q.miss}
+  $('#n4').textContent=(totD+totM)?Math.round(totD/(totD+totM)*100)+'%':'–';
 }
 function render(){
   $('#range').textContent=rng(week);$('#now').hidden=week===monday();
   $('main').inert=!ready;$('#copy').disabled=$('#save').disabled=!ready;
   $('#empty').hidden=!(ready&&!filled(W()));
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  for(const t of['time','plan','log'])$('#v-'+t).hidden=t!==tab;
-  counts();({time:rTime,plan:rPlan,log:rLog})[tab]();growAll();
+  for(const t of['time','plan','log','stats'])$('#v-'+t).hidden=t!==tab;
+  rDeadlines();counts();({time:rTime,plan:rPlan,log:rLog,stats:rStats})[tab]();growAll();
   if(tab==='time')requestAnimationFrame(syncStickyTop);
 }
 function rTools(){
   const B=[
-    ['edit','編輯','',''],
-    ['c','上課','b-c','<span class="dot dot-c"></span>'],
-    ['r','讀書','b-r','<span class="dot dot-r"></span>'],
-    ['o','自由','b-o','<span class="dot dot-o"></span>'],
-    ['ok','照進度','b-ok','<span class="dot dot-ok"></span>'],
-    ['miss','沒照進度','b-miss','<span class="dot dot-miss"></span>'],
-    ['x','擦掉','',''],
+    ['edit','編輯','','','1'],
+    ['c','上課','b-c','<span class="dot dot-c"></span>','2'],
+    ['r','讀書','b-r','<span class="dot dot-r"></span>','3'],
+    ['o','自由','b-o','<span class="dot dot-o"></span>','4'],
+    ['ok','照進度','b-ok','<span class="dot dot-ok"></span>','5'],
+    ['miss','沒照進度','b-miss','<span class="dot dot-miss"></span>','6'],
+    ['x','擦掉','','','7'],
   ];
   const ICO_BACK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.5"/><path d="M9.5 5L4.5 10L9.5 15"/></svg>';
   const ICO_FWD='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10H15.5"/><path d="M10.5 5L15.5 10L10.5 15"/></svg>';
-  $('#tools').innerHTML=`<div class="tools-grp">${B.map(([k,n,c,ic])=>`<button data-b="${k}" class="${c}" aria-pressed="${brush===k}">${ic}${n}</button>`).join('')}</div>`
+  $('#tools').innerHTML=`<div class="tools-grp">${B.map(([k,n,c,ic,hk])=>`<button data-b="${k}" class="${c}" aria-pressed="${brush===k}" title="快捷鍵 ${hk}">${ic}${n}</button>`).join('')}</div>`
    +(brush==='r'?`<span class="tools-sep"></span><select id="bslot" aria-label="讀哪一科"><option value="">不指定科目</option>${slots().map(s=>`<option value="${s.id}" ${s.id===bslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select>`:'')
    +(brush==='o'?`<span class="tools-sep"></span><input type="text" id="bfree" aria-label="自由格要填的字" placeholder="輸入事件文字…" maxlength="40" value="${esc(bfree)}">`:'')
    +`<div class="tools-right"><button id="undo" class="hist-btn" aria-label="返回上一步" title="返回上一步 (Ctrl+Z)" ${hist.length?'':'disabled'}>${ICO_BACK}</button><button id="redo" class="hist-btn" aria-label="往前重做" title="往前重做 (Ctrl+Shift+Z)" ${future.length?'':'disabled'}>${ICO_FWD}</button></div>`;
+
+  /* 手機版 3 日 / 整週視圖切換 */
+  const vd=visibleDays();
+  $('#mView').innerHTML=`<div class="seg-m"><button data-mv="3d" aria-pressed="${mobView==='3d'}">3 日</button><button data-mv="7d" aria-pressed="${mobView==='7d'}">整週</button></div>`
+    +(mobView==='3d'?`<div class="m-shift"><button data-ms="-1" ${mobStart<=0?'disabled':''} aria-label="前移">‹</button><span>週${DN[vd[0]]}–週${DN[vd[vd.length-1]]}</span><button data-ms="1" ${mobStart>=4?'disabled':''} aria-label="後移">›</button></div>`:'');
+
   const slName=brush==='r'&&bslot?`（${slotOf(bslot)?.n||''}）`:'';
   const hintMap={
-    edit:'編輯模式：單擊或雙擊格子編輯科目、備註與進度狀態',
-    c:'上課筆刷：按住滑鼠拖曳可連續塗色或取消・雙擊格子可編輯',
-    r:`讀書筆刷${slName}：按住拖曳連續塗色；與上課重疊呈柔和綠・雙擊可編輯`,
-    o:'自由筆刷：輸入文字後按住拖曳連續填入・雙擊格子可編輯',
+    edit:'編輯模式：點格子編輯（合併格可選改整段）・滑過卡片右上角可一鍵 ✓ / ✕',
+    c:'上課筆刷：拖曳連續塗色或取消・雙擊格子可編輯',
+    r:`讀書筆刷${slName}：拖曳連續塗色；與上課重疊呈柔和綠・雙擊可編輯`,
+    o:'自由筆刷：輸入文字後拖曳連續填入・雙擊格子可編輯',
     ok:'照進度筆刷（✓）：點擊或拖曳標記已完成／照進度執行',
     miss:'沒照進度筆刷（✕）：點擊或拖曳標記未照原進度執行',
     x:'橡皮擦：點擊或按住拖曳連續清除格子',
   };
   $('#hint').textContent=hintMap[brush];
-  const cs=Object.values(W().cells||{});
-  const okC=cs.filter(c=>c.d).length,msC=cs.filter(c=>c.m&&!c.d).length;
-  $('#trkSum').innerHTML=(okC||msC)?`${okC?`<span class="badge-ok">✓ 照進度 ${okC} 格</span>`:''}${msC?`<span class="badge-miss">✕ 沒照進度 ${msC} 格</span>`:''}`:'用上方「照進度 / 沒照進度」筆刷或雙擊格子可快速標記各時段';
+  /* 統一口徑：工具列摘要與上方分頁皆清楚標示「讀書」完成與沒照進度格數 */
+  const s=studyStatsOf(W());
+  const allMiss=Object.values(W().cells||{}).filter(c=>c.m&&!c.d).length;
+  $('#trkSum').innerHTML=(s.done||allMiss)?`${s.total?`<span class="badge-ok">✓ 讀書 ${s.done}/${s.total}</span>`:''}${allMiss?`<span class="badge-miss">✕ 沒照進度 ${allMiss} 格</span>`:''}`:'數字鍵 1–7 可快速切換工具';
 }
 function rGrid(){
-  const w=W(),R=cfg().rows,t=ymd(new Date());
-  const head='<div class="hd hd-time">時間</div>'+[...DN].map((d,i)=>{
+  const w=W(),R=cfg().rows,t=ymd(new Date()),days=visibleDays();
+  const g=$('#grid');
+  g.style.setProperty('--cols',days.length);
+  g.classList.toggle('paint-touch',brush!=='edit');
+  const head='<div class="hd hd-time">時間</div>'+days.map((i,idx)=>{
     const a=addD(week,i),isTd=ymd(a)===t;
-    return`<div class="hd ${isTd?'td':''}"><div class="hd-top"><span class="hd-dn">${d}</span><span class="hd-dt">${md(a)}</span></div></div>`;
+    return`<div class="hd ${isTd?'td':''} ${idx===days.length-1?'col-last':''}"><div class="hd-top"><span class="hd-dn">${DN[i]}</span><span class="hd-dt">${md(a)}</span></div></div>`;
   }).join('');
 
   const body=R.map((r,ri)=>{
@@ -971,17 +1258,16 @@ function rGrid(){
     const secTop=ri>0&&z!==pz;
     const isNoon=z==='noon',isLast=ri===R.length-1;
     const rlCls=`rl zone-${z}${isNoon?' is-noon':''}${secTop?' sec-top':''}${isLast?' is-last':''}`;
-    return`<div class="${rlCls}">${esc(r.n)}</div>`+[...DN].map((d,i)=>{
+    return`<div class="${rlCls}">${esc(r.n)}</div>`+days.map((i,idx)=>{
       const k=r.id+'_'+i,c=w.cells[k],sig=mergeSig(c);
       const prevC=ri>0?w.cells[R[ri-1].id+'_'+i]:null;
       const nextC=ri<R.length-1?w.cells[R[ri+1].id+'_'+i]:null;
       const mTop=!!(sig&&sig===mergeSig(prevC));
       const mBot=!!(sig&&sig===mergeSig(nextC));
       const isTd=ymd(addD(week,i))===t;
-      return cell(r,i,c,{mTop,mBot,secTop,isNoon,isLast,isTd,colLast:i===6});
+      return cell(r,i,c,{mTop,mBot,secTop,isNoon,isLast,isTd,colLast:idx===days.length-1});
     }).join('');
   }).join('');
-  const g=$('#grid');
   g.classList.add('last-row-clean');
   g.innerHTML=head+body;
 }
@@ -995,7 +1281,7 @@ function cell(r,i,c,f){
     f.mTop?'m-top':'',f.mBot?'m-bot':'',
     f.secTop?'sec-top':'',f.isNoon?'is-noon':'',f.isLast?'is-last':'',
     f.isTd?'is-today':'',f.colLast?'col-last':'',
-    popKey===k?'pop-active':''
+    popKeys.has(k)?'pop-active':''
   ].filter(Boolean).join(' ');
 
   let inner='';
@@ -1004,8 +1290,9 @@ function cell(r,i,c,f){
     let sub=s&&c.t?c.t:'';
     if(!s&&c.t&&c.t.includes(' · ')){const sp=c.t.split(' · ');title=sp[0];sub=sp.slice(1).join(' · ')}
     const badge=c.d?'<span class="ev-badge ok" aria-hidden="true">✓</span>':c.m?'<span class="ev-badge miss" aria-hidden="true">✕</span>':'';
+    const qa=`<span class="ev-qa" aria-hidden="true"><i data-qa="ok" data-qk="${k}" class="${c.d?'on':''}" title="標記照進度 ✓">✓</i><i data-qa="miss" data-qk="${k}" class="${c.m&&!c.d?'on':''}" title="標記沒照進度 ✕">✕</i></span>`;
     const fullTip=[s?.n,c.t].filter(Boolean).join(' · ')||kindTxt;
-    inner=`<span class="ev b-${kind}" title="${esc(fullTip)}"><span class="ev-head"><span class="ev-title">${esc(title)}</span>${badge}</span>${sub?`<span class="ev-sub">${esc(sub)}</span>`:''}</span>`;
+    inner=`<span class="ev b-${kind}" title="${esc(fullTip)}">${qa}<span class="ev-head"><span class="ev-title">${esc(title)}</span>${badge}</span>${sub?`<span class="ev-sub">${esc(sub)}</span>`:''}</span>`;
   }
   return`<button class="${cls}" data-c="${k}" aria-label="週${DN[i]} ${esc(r.n)} ${kindTxt} ${esc(s?.n||'')} ${esc(c?.t||'')}${stTxt}">${inner}</button>`;
 }
@@ -1018,9 +1305,8 @@ function rOwn(){
   $('#ownLegacy').hidden=!w.own;
   $('#own').value=w.own||'';
 }
-function rTime(){
-  rTools();rGrid();rOwn();
-}
+function rTime(){rTools();rGrid();rOwn()}
+
 function rPlan(){
   const w=W(),n={};Object.values(w.cells).forEach(c=>{if(c.s)n[c.s]=(n[c.s]||0)+1});
   $('#v-plan').innerHTML=cfg().subjects.map(s=>`<div class="sub-card"><div class="sub">${[1,2,3].map(k=>{const id=s.id+'_'+k;
@@ -1035,30 +1321,157 @@ function rLog(){
   const ta=(i,k,n)=>`<textarea rows="2" data-p="log.${i}.${k}" aria-label="週${DN[i]} ${n}">${esc(L[i]?.[k])}</textarea>`;
   $('#days').innerHTML=[...DN].map((d,i)=>`<div class="day ${i===day?'on':''}" data-day="${i}"><h2><span>週${d} ${md(addD(week,i))}</span></h2>
     <div class="f"><div class="ln"><b>預定</b><button data-fill="${i}">從時間表帶入</button></div>${ta(i,'plan','預定')}</div>
-    <div class="f"><b>實際</b><div class="mn"><input type="number" inputmode="numeric" min="0" max="1440" data-p="log.${i}.min" aria-label="週${d} 實際分鐘" value="${L[i]?.min||''}"><span>分鐘</span><button data-m="${i}|10">+10</button><button data-m="${i}|30">+30</button></div>${ta(i,'act','實際')}</div>
+    <div class="f"><div class="ln"><b>實際</b><button data-est="${i}" title="依當天已完成的讀書格數 × 60 分鐘估算">依完成格估算</button></div><div class="mn"><input type="number" inputmode="numeric" min="0" max="1440" data-p="log.${i}.min" aria-label="週${d} 實際分鐘" value="${L[i]?.min||''}"><span>分鐘</span><button data-m="${i}|10">+10</button><button data-m="${i}|30">+30</button></div>${ta(i,'act','實際')}</div>
     <div class="f"><b>學習狀態</b><div class="st">${STATES.map((s,j)=>`<button data-s="${i}|${j+1}" aria-pressed="${L[i]?.st===j+1}">${s}</button>`).join('')}</div>${ta(i,'note','學習狀態備註')}</div>
     <div class="f"><b>下一步</b>${ta(i,'next','下一步')}</div>
     <div class="f"><b>自己的時間</b>${ta(i,'own','自己的時間')}</div></div>`).join('');
 }
 
+/* ---------- 復盤統計分頁 (P2) ---------- */
+function rStats(){
+  const wks=allWeeks();
+  const targetWks=statsScope==='week'?[week]:(wks.length?wks:[week]);
+  const R=cfg().rows,subjs=cfg().subjects;
+  const rowMap=Object.fromEntries(R.map(r=>[r.id,{n:r.n,z:rowZone(r),ok:0,miss:0,todo:0}]));
+  const zoneMap={am:{n:'早（6–7點）',ok:0,miss:0,todo:0},day1:{n:'上午（1–4節）',ok:0,miss:0,todo:0},noon:{n:'午休（n）',ok:0,miss:0,todo:0},day2:{n:'下午（5–9節）',ok:0,miss:0,todo:0},pm:{n:'晚間（18–23點）',ok:0,miss:0,todo:0}};
+  const subjMap=Object.fromEntries(subjs.map(s=>[s.id,{n:s.n,ok:0,miss:0,todo:0}]));
+  let totOk=0,totMiss=0,totTodo=0,totMin=0;
+
+  for(const wk of targetWks){
+    const d=docs[key(wk)]||blank();
+    totMin+=Object.values(d.log||{}).reduce((a,l)=>a+(+l.min||0),0);
+    for(const[k,c]of Object.entries(d.cells||{})){
+      if(!c.r)continue;
+      const rid=k.split('_')[0];
+      const st=c.d?'ok':c.m?'miss':'todo';
+      if(st==='ok')totOk++;else if(st==='miss')totMiss++;else totTodo++;
+      if(rowMap[rid]){
+        rowMap[rid][st]++;
+        const rm=rowMap[rid];
+        let zk=rm.z==='am'?'am':rm.z==='pm'?'pm':rm.z==='noon'?'noon':(/^[1-4]$/.test(rm.n)||/^p[1-4]$/.test(rid)?'day1':'day2');
+        zoneMap[zk][st]++;
+      }
+      const sid=(c.s||'').split('_')[0];
+      if(subjMap[sid])subjMap[sid][st]++;
+    }
+  }
+  const judged=totOk+totMiss,rate=judged?Math.round(totOk/judged*100):0;
+
+  /* 找出黃金時段與易失守時段 */
+  const zArr=Object.values(zoneMap).filter(z=>z.ok+z.miss>=3).map(z=>({...z,pct:Math.round(z.ok/(z.ok+z.miss)*100)}));
+  zArr.sort((a,b)=>b.pct-a.pct);
+  const insight=zArr.length>=2
+    ?`黃金時段：<b>${zArr[0].n}</b>（照進度率 ${zArr[0].pct}%）｜最常失守：<b>${zArr[zArr.length-1].n}</b>（${zArr[zArr.length-1].pct}%）`
+    :`目前已有 ${wks.length} 週紀錄，標記更多「✓ 照進度 / ✕ 沒照進度」後會自動分析黃金與易失守時段。`;
+
+  /* 時段熱圖與分區條 */
+  const zoneBars=Object.values(zoneMap).map(z=>{
+    const tot=z.ok+z.miss+z.todo;
+    const jd=z.ok+z.miss,pct=jd?Math.round(z.ok/jd*100)+'%' : '–';
+    const wOk=tot?z.ok/tot*100:0,wMs=tot?z.miss/tot*100:0,wTd=tot?z.todo/tot*100:0;
+    return`<div class="bar-row-s"><span>${z.n.split('（')[0]}</span><div class="bar-track" title="照進度 ${z.ok} / 沒照 ${z.miss} / 待辦 ${z.todo}"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div><span class="bar-val">${pct} (${z.ok}/${jd||tot})</span></div>`;
+  }).join('');
+
+  const hmCells=R.map(r=>{
+    const m=rowMap[r.id],jd=m.ok+m.miss,pct=jd?Math.round(m.ok/jd*100):null;
+    const bg=pct===null?'var(--soft)':pct>=75?'var(--ok-bg)':pct>=45?'var(--warn-bg)':'var(--miss-bg)';
+    const col=pct===null?'var(--mute)':pct>=75?'var(--ok-ink)':pct>=45?'var(--warn-ink)':'var(--miss-ink)';
+    return`<div class="hm-cell" style="background:${bg}" title="${esc(r.n)}：照進度 ${m.ok} 格、沒照進度 ${m.miss} 格、待辦 ${m.todo} 格"><b>${esc(r.n)}</b><small style="color:${col}">${pct===null?'–':pct+'%'}</small></div>`;
+  }).join('');
+
+  /* 各科投入排行 */
+  const subjRows=Object.values(subjMap).sort((a,b)=>(b.ok+b.miss+b.todo)-(a.ok+a.miss+a.todo));
+  const maxSubj=Math.max(1,...subjRows.map(s=>s.ok+s.miss+s.todo));
+  const subjBars=subjRows.map(s=>{
+    const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
+    const pct=jd?Math.round(s.ok/jd*100)+'%':'–';
+    return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}"><i class="bar-ok" style="width:${s.ok/maxSubj*100}%"></i><i class="bar-miss" style="width:${s.miss/maxSubj*100}%"></i><i class="bar-todo" style="width:${s.todo/maxSubj*100}%"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
+  }).join('');
+
+  /* 跨週趨勢圖（按時間由舊到新，點擊直接跳轉該週） */
+  const trendWks=[...wks].reverse();
+  const trendData=trendWks.map(wk=>{const q=studyStatsOf(docs[key(wk)]);return{wk,...q,todo:Math.max(0,q.total-q.done-q.miss)}});
+  const maxWk=Math.max(10,...trendData.map(x=>x.total));
+  const trendCols=trendData.map(x=>{
+    const hTot=Math.max(8,Math.round(x.total/maxWk*92));
+    const hOk=x.total?Math.round(x.done/x.total*hTot):0;
+    const hMs=x.total?Math.round(x.miss/x.total*hTot):0;
+    const hTd=Math.max(0,hTot-hOk-hMs);
+    const jd=x.done+x.miss,pct=jd?Math.round(x.done/jd*100)+'%':'–';
+    return`<button class="tr-col ${x.wk===week?'cur':''}" data-jump="${x.wk}" title="${rng(x.wk)}：讀書 ${x.done}/${x.total}（沒照 ${x.miss}）點擊前往"><span class="pct">${pct}</span><div class="tr-stack" style="height:${hTot}px"><i class="bar-ok" style="height:${hOk}px;width:100%"></i><i class="bar-miss" style="height:${hMs}px;width:100%"></i><i class="bar-todo" style="height:${hTd}px;width:100%"></i></div><small>${md(addD(x.wk,0))}</small></button>`;
+  }).join('');
+
+  $('#v-stats').innerHTML=`
+    <div class="st-top">
+      <div class="st-seg">
+        <button data-ss="week" aria-pressed="${statsScope==='week'}">本週（${rng(week)}）</button>
+        <button data-ss="all" aria-pressed="${statsScope==='all'}">全部已記錄（${wks.length} 週）</button>
+      </div>
+      <span class="hint" style="margin:0">點擊下方週趨勢柱條可直接跳至該週時間表</span>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><small>讀書照進度率</small><strong style="color:${rate>=70?'var(--ok-ink)':rate>=45?'var(--warn-ink)':'var(--miss-ink)'}">${judged?rate+'%':'–'}</strong><span class="sub">已完成 ${totOk} / 已判定 ${judged} 格</span></div>
+      <div class="kpi"><small>總讀書格數</small><strong>${totOk+totMiss+totTodo} 格</strong><span class="sub">待辦尚餘 ${totTodo} 格</span></div>
+      <div class="kpi"><small>沒照進度</small><strong style="color:var(--miss-ink)">${totMiss} 格</strong><span class="sub">可優先檢視易失守時段</span></div>
+      <div class="kpi"><small>本週紀錄總時長</small><strong>${totMin} 分</strong><span class="sub">約 ${(totMin/60).toFixed(1)} 小時</span></div>
+    </div>
+    <div class="insight"><span>💡</span><span>${insight}</span></div>
+    <div class="st-grid">
+      <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度</small></h3>${zoneBars}<div class="hm-grid">${hmCells}</div></div>
+      <div class="st-card"><h3>各科投入與達成率<small>依總排程格數排序</small></h3>${subjBars}
+        <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">跨週趨勢（${trendWks.length} 週）<small>點長條可跳週</small></h3>
+        <div class="trend">${trendCols||'<p class="hint">尚無多週資料</p>'}</div>
+      </div>
+    </div>`;
+}
+
+/* ---------- 快速跳週 Popover (P1) ---------- */
+const wkPop=$('#wkPop');
+function closeWkPop(){wkPop.hidden=true;if(later)refresh()}
+function openWkPop(){
+  closePop();
+  if(!wkPop.hidden)return closeWkPop();
+  const wks=allWeeks();
+  wkPop.innerHTML=`<div class="pop-hd"><h2 style="font-size:13.5px;margin:0">快速切換週次</h2><button class="x" data-wx aria-label="關閉">×</button></div>
+    <div class="sb" style="margin-bottom:8px"><input type="date" id="wkPick" value="${week}" style="flex:1;min-height:32px;padding:3px 8px;font-size:12.5px"><button id="wkToday" style="min-height:32px;padding:0 10px;font-size:12px">本週</button></div>
+    <span class="pop-lbl">已記錄的週（共 ${wks.length} 週）</span>
+    <div class="wk-pop-list">${wks.map(w=>{
+      const s=studyStatsOf(docs[key(w)]);
+      return`<button data-jump="${w}" aria-current="${w===week}"><span>${rng(w)}</span><small>${s.total?`讀書 ${s.done}/${s.total}`:'有紀錄'}</small></button>`;
+    }).join('')||'<p class="hint">尚無已記錄週次</p>'}</div>`;
+  wkPop.hidden=false;
+  const r=$('#range').getBoundingClientRect();
+  wkPop.style.left=Math.max(10,Math.min(innerWidth-wkPop.offsetWidth-10,r.left))+'px';
+  wkPop.style.top=Math.round(r.bottom+6)+'px';
+  wkPop.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if('wx'in b.dataset)return closeWkPop();
+    if(b.id==='wkToday'){closeWkPop();day=(new Date().getDay()+6)%7;go(monday());return}
+    if(b.dataset.jump){closeWkPop();go(b.dataset.jump)}
+  };
+  $('#wkPick').onchange=e=>{if(e.target.value){const[a,b,c]=e.target.value.split('-').map(Number);closeWkPop();go(mondayOf(new Date(a,b-1,c)))}};
+}
+$('#range').onclick=openWkPop;
+
 /* ---------- 操作 & 拖曳連續塗色 ---------- */
-function go(w){closePop();week=w;render()}
+function go(w){closePop();closeWkPop();week=w;render()}
 $('#prev').onclick=()=>go(ymd(addD(week,-7)));
 $('#next').onclick=()=>go(ymd(addD(week,7)));
 $('#now').onclick=()=>{day=(new Date().getDay()+6)%7;go(monday())};
-$('header nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){closePop();tab=b.dataset.tab;render()}};
+$('header nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){closePop();closeWkPop();tab=b.dataset.tab;render()}};
 const commit=()=>touch(key(week));
-$('#fillCls').onclick=()=>{mark();const w=edit();seedClasses(w,true);commit();render();toast('已填入預設課表',true)};
+$('#fillCls').onclick=()=>{mark();const w=edit(),n=applyBaseClasses(w,true);commit();render();toast(n?`已填入 ${n} 格預設課表`:'預設課表時段皆已排定',true)};
 
 document.addEventListener('input',e=>{
   const t=e.target;if(!t.closest('main'))return;
   if(t.matches('textarea'))grow(t);
-  if(t.dataset.p){const w=edit(),p=t.dataset.p.split('.');hist=hist.filter(h=>h.w!==week);future=future.filter(h=>h.w!==week);
+  /* 文字輸入不再清空時間表格子的 Undo/Redo 歷史！ */
+  if(t.dataset.p){const w=edit(),p=t.dataset.p.split('.');
     if(p[0]==='own')w.own=t.value;
-    else{const l=w.log[p[1]]??={};l[p[2]]=p[2]==='min'?Math.max(0,Math.min(1440,parseInt(t.value)||0)):t.value;if(p[2]==='min')rDt()}
+    else{const l=w.log[p[1]]??={};l[p[2]]=p[2]==='min'?Math.max(0,Math.min(1440,parseInt(t.value)||0)):t.value;const pk=packLog(l);if(pk)w.log[p[1]]=pk;else delete w.log[p[1]];if(p[2]==='min')rDt()}
     commit();counts()}
   const r=t.closest('[data-i]');
-  if(r){const[s,i]=r.dataset.i.split('|'),it=edit().plan[s]?.find(x=>x.id===i);if(!it)return;hist=hist.filter(h=>h.w!==week);future=future.filter(h=>h.w!==week);
+  if(r){const[s,i]=r.dataset.i.split('|'),it=edit().plan[s]?.find(x=>x.id===i);if(!it)return;
     if(t.type==='checkbox'){it.d=t.checked;r.classList.toggle('d',it.d)}else it.x=t.value;commit();counts()}
 });
 document.addEventListener('change',e=>{if(e.target.id==='bslot'){bslot=e.target.value;rTools()}});
@@ -1068,15 +1481,11 @@ function addItem(s){const i={id:nid(),x:'',d:false};(edit().plan[s]??=[]).push(i
 $('#v-plan').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&e.target.matches('textarea')){e.preventDefault();addItem(e.target.closest('[data-i]').dataset.i.split('|')[0])}});
 
 function put(k,c){
-  const w=edit();
-  if(c&&(c.c||c.r||c.o||c.t)){
-    const clean={c:!!c.c,r:!!c.r,o:!!c.o,s:c.s||'',t:c.t||'',d:!!c.d};
-    if(c.m&&!c.d)clean.m=true;
-    w.cells[k]=clean;
-  }else delete w.cells[k];
+  const w=edit(),p=packCell(c);
+  if(p)w.cells[k]=p;else delete w.cells[k];
 }
 
-/* 拖曳塗色狀態機 & 雙擊偵測（支援在筆刷模式下雙擊開 Popover） */
+/* 拖曳塗色狀態機 & 雙擊偵測 */
 let drag=null,lastTap=null;
 function decideDragMode(k){
   const o=W().cells[k],bt=bfree.trim();
@@ -1093,62 +1502,62 @@ function applyBrushToCell(k,mode){
   if(brush==='x'){if(!o)return false;put(k,null);return true}
   if(brush==='ok'){
     if(!o||!cellKind(o))return false;
-    const next={...o,d:mode==='add',m:false};
-    if(same(o,next))return false;
+    const next=packCell({...o,d:mode==='add',m:false});
+    if(same(packCell(o),next))return false;
     put(k,next);return true;
   }
   if(brush==='miss'){
     if(!o||!cellKind(o))return false;
-    const next={...o,m:mode==='add',d:false};
-    if(same(o,next))return false;
+    const next=packCell({...o,m:mode==='add',d:false});
+    if(same(packCell(o),next))return false;
     put(k,next);return true;
   }
-  let c=o?{...o}:{c:false,r:false,o:false,s:'',t:'',d:false};
+  let c=o?{...o}:{};
   if(brush==='o'){
     if(mode==='remove'){if(!o?.o)return false;c=null}
-    else c={c:false,r:false,o:true,s:'',t:bt,d:false};
+    else c={o:true,t:bt};
   }else{
-    if(c.o)c={c:false,r:false,o:false,s:'',t:'',d:false};
+    if(c.o)c={};
     if(brush==='c'){
       c.c=mode==='add';
-      if(c.c&&!c.r&&!c.t&&DEFAULT_CLASSES[k])c.t=DEFAULT_CLASSES[k];
+      if(c.c&&!c.r&&!c.t&&baseClasses()[k])c.t=baseClasses()[k];
       if(!c.c&&!c.r)c=null;
     }else if(brush==='r'){
       if(mode==='remove'){c.r=false;c.s='';c.d=false;c.m=false;if(!c.c)c=null}
       else{c.r=true;c.s=bslot}
     }
   }
-  if(same(o||null,c||null))return false;
+  if(same(packCell(o),packCell(c)))return false;
   put(k,c);return true;
 }
 
 $('#grid').addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
+  if(e.target.closest('[data-qa]'))return;
   const btn=e.target.closest('button[data-c]');
   if(!btn)return;
   const k=btn.dataset.c;
   if(brush==='edit')return;
   e.preventDefault();
   const now=Date.now();
-  /* 若 380ms 內在同一格連點兩下：回退第一下的塗色並直接開啟 Popover */
   if(lastTap&&lastTap.k===k&&now-lastTap.at<380){
     const prev=lastTap;lastTap=null;
-    if(prev.changed&&hist.length&&hist[hist.length-1].w===week){
-      docs[key(week)]=hist.pop().b;touch(key(week));rGrid();rTools();counts();
+    if(prev.changed&&hist.length&&hist[hist.length-1].w===week&&hist[hist.length-1].type==='cells'){
+      docs[key(week)].cells=hist.pop().b;touch(key(week));rGrid();rTools();counts();
     }
-    const freshBtn=$(`[data-c="${k}"]`)||btn;
-    openPop(k,freshBtn);
+    openPop(k,$(`[data-c="${k}"]`)||btn);
     return;
   }
-  closePop();
+  closePop();closeWkPop();
+  if((brush==='ok'||brush==='miss')&&!cellKind(W().cells[k])){
+    toast('請點擊已排行程的格子來標記進度');
+    return;
+  }
   const mode=decideDragMode(k);
-  const snap=clone(W());
+  const snap=clone(W().cells);
   drag={mode,seen:new Set([k]),changed:false,snap,firstKey:k,at:now};
   $('#grid').classList.add('dragging');
-  if(applyBrushToCell(k,mode)){
-    drag.changed=true;
-    rGrid();counts();
-  }
+  if(applyBrushToCell(k,mode)){drag.changed=true;rGrid();counts()}
 });
 document.addEventListener('pointermove',e=>{
   if(!drag)return;
@@ -1157,17 +1566,14 @@ document.addEventListener('pointermove',e=>{
   const k=el.dataset.c;
   if(drag.seen.has(k))return;
   drag.seen.add(k);
-  if(applyBrushToCell(k,drag.mode)){
-    drag.changed=true;
-    rGrid();counts();
-  }
+  if(applyBrushToCell(k,drag.mode)){drag.changed=true;rGrid();counts()}
 });
 function endDrag(){
   if(!drag)return;
   const d=drag;drag=null;
   $('#grid').classList.remove('dragging');
   if(d.changed){
-    hist.push({w:week,b:d.snap});if(hist.length>40)hist.shift();future=[];
+    pushHist('cells',d.snap);
     commit();rTools();counts();
   }
   lastTap=d.seen.size===1?{k:d.firstKey,at:Date.now(),changed:d.changed}:null;
@@ -1175,9 +1581,8 @@ function endDrag(){
 document.addEventListener('pointerup',endDrag);
 document.addEventListener('pointercancel',endDrag);
 
-/* 編輯模式下雙擊也可直接開 Popover */
 $('#grid').addEventListener('dblclick',e=>{
-  if(brush!=='edit')return;
+  if(brush!=='edit'||e.target.closest('[data-qa]'))return;
   const btn=e.target.closest('button[data-c]');
   if(!btn)return;
   e.preventDefault();
@@ -1185,26 +1590,50 @@ $('#grid').addEventListener('dblclick',e=>{
 });
 
 $('main').addEventListener('click',e=>{
+  /* Hover 1-click ✓ / ✕ quick-action on card */
+  const qa=e.target.closest('[data-qa]');
+  if(qa){
+    e.stopPropagation();
+    const k=qa.dataset.qk,o=W().cells[k];
+    if(!o||!cellKind(o))return;
+    mark();
+    const act=qa.dataset.qa;
+    const next=act==='ok'?{...o,d:!o.d,m:false}:{...o,m:!(o.m&&!o.d),d:false};
+    put(k,next);commit();rGrid();rTools();counts();
+    return;
+  }
   const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.b){brush=D.b;closePop();rTools();requestAnimationFrame(syncStickyTop)}
+  if(b.id==='dlMgr'||D.dl)return openDeadlinesDlg();
+  if(D.b){brush=D.b;closePop();rTools();rGrid();requestAnimationFrame(syncStickyTop)}
+  else if(D.mv){mobView=D.mv;rTools();rGrid();requestAnimationFrame(syncStickyTop)}
+  else if(D.ms){mobStart=Math.max(0,Math.min(4,mobStart+ +D.ms));rTools();rGrid()}
+  else if(D.ss){statsScope=D.ss;rStats()}
+  else if(D.jump){tab='time';go(D.jump)}
   else if(b.id==='undo')undo();
   else if(b.id==='redo')redo();
   else if(D.c){if(brush==='edit')openPop(D.c,b)}
   else if(D.add)addItem(D.add);
-  else if('del'in D){const[s,i]=b.closest('[data-i]').dataset.i.split('|');mark();const w=edit();w.plan[s]=w.plan[s].filter(x=>x.id!==i);commit();render();toast('已刪除',true)}
+  else if('del'in D){const[s,i]=b.closest('[data-i]').dataset.i.split('|');mark(true);const w=edit();w.plan[s]=w.plan[s].filter(x=>x.id!==i);commit();render();toast('已刪除',true)}
   else if(D.d){day=+D.d;rLog();growAll()}
   else if(D.m){const[i,n]=D.m.split('|'),l=edit().log[i]??={};l.min=Math.min(1440,(+l.min||0)+ +n);commit();$(`[data-p="log.${i}.min"]`).value=l.min;rDt();counts()}
-  else if(D.s){const[i,n]=D.s.split('|').map(Number),l=edit().log[i]??={};l.st=l.st===n?0:n;commit();b.parentNode.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',l.st===j+1))}
-  else if(D.fill){const t=fromGrid(+D.fill);if(!t)return toast('這天的時間表還沒排讀書');mark();const l=edit().log[D.fill]??={};const add=t.split('\n').filter(x=>!(l.plan||'').split('\n').includes(x));l.plan=[l.plan,...add].filter(Boolean).join('\n');commit();render();toast('已帶入',true)}
+  else if(D.est!==undefined){
+    const i=+D.est,w=W(),cnt=cfg().rows.filter(r=>{const c=w.cells[r.id+'_'+i];return c?.r&&c.d}).length;
+    if(!cnt)return toast('這天還沒有標記「✓ 照進度」的讀書格');
+    const l=edit().log[i]??={};l.min=Math.min(1440,cnt*60);commit();$(`[data-p="log.${i}.min"]`).value=l.min;rDt();counts();
+    toast(`已依 ${cnt} 格完成讀書估算為 ${l.min} 分鐘`);
+  }
+  else if(D.s){const[i,n]=D.s.split('|').map(Number),l=edit().log[i]??={};l.st=l.st===n?0:n;const pk=packLog(l);if(pk)edit().log[i]=pk;else delete edit().log[i];commit();b.parentNode.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',l.st===j+1))}
+  else if(D.fill){const t=fromGrid(+D.fill);if(!t)return toast('這天的時間表還沒排讀書');mark(true);const l=edit().log[D.fill]??={};const add=t.split('\n').filter(x=>!(l.plan||'').split('\n').includes(x));l.plan=[l.plan,...add].filter(Boolean).join('\n');commit();render();toast('已帶入',true)}
 });
 
 function fromGrid(i){const w=W(),g=new Map();cfg().rows.forEach(r=>{const c=w.cells[r.id+'_'+i];if(c?.r){const n=slotOf(c.s)?.n||c.t||'讀書';g.set(n,[...(g.get(n)||[]),r.n])}});return[...g].map(([n,r])=>n+'：'+r.map(x=>/點/.test(x)?x:x==='n'?'中午':'第'+x+'節').join('、')).join('\n')}
 
-/* ---------- Anchored Quick-Edit Popover ---------- */
+/* ---------- Anchored Quick-Edit Popover（含「改整段 / 僅這 1 格」＋ 內嵌該科待辦打勾） ---------- */
 const pop=$('#pop');
+let popKeys=new Set();
 function closePop(){
   if(pop.hidden)return;
-  pop.hidden=true;popKey='';
+  pop.hidden=true;popKey='';popKeys.clear();
   $$('.c.pop-active').forEach(el=>el.classList.remove('pop-active'));
   if(later)refresh();
 }
@@ -1221,31 +1650,48 @@ function positionPop(anchor){
   pop.style.left=Math.round(left)+'px';
   pop.style.top=Math.round(top)+'px';
 }
+function rowLabel(r){return /點/.test(r.n)?r.n:r.n==='n'?'中午':'第 '+r.n+' 節'}
 function openPop(k,anchor){
+  closeWkPop();
   const[rid,d]=k.split('_'),R=cfg().rows,ri=R.findIndex(r=>r.id===rid);
   if(ri<0)return;
   popKey=k;
-  $$('.c.pop-active').forEach(el=>el.classList.remove('pop-active'));
-  anchor.classList.add('pop-active');
+  const[runS,runE]=findRun(R,W().cells,ri,d),runLen=runE-runS+1;
+  let scope=runLen>1?'block':'single'; /* 合併格預設編輯整段，可 1 鍵切換僅改這 1 格 */
   const c={c:false,r:false,o:false,s:'',t:'',d:false,m:false,...W().cells[k]};
   let n=1;
+
+  const targetIndices=()=>scope==='block'&&runLen>1?Array.from({length:runLen},(_,i)=>runS+i):Array.from({length:n},(_,i)=>ri+i);
+  const highlightTargets=()=>{
+    popKeys=new Set(targetIndices().map(idx=>R[idx].id+'_'+d));
+    $$('.c').forEach(el=>el.classList.toggle('pop-active',popKeys.has(el.dataset.c)));
+  };
   const save=(clr)=>{
     mark();
-    for(let j=0;j<n;j++)put(R[ri+j].id+'_'+d,clr?null:{...c,t:c.t.trim()});
+    for(const idx of targetIndices())put(R[idx].id+'_'+d,clr?null:{...c,t:c.t.trim()});
     commit();closePop();render();
   };
   const draw=()=>{
-    const s=slotOf(c.s),tx=s&&(W().plan[c.s]||[]).map(i=>i.x).filter(Boolean).join('、');
-    const rowLbl=/點/.test(R[ri].n)?R[ri].n:R[ri].n==='n'?'中午':'第 '+R[ri].n+' 節';
+    highlightTargets();
+    const s=slotOf(c.s),planItems=s?(W().plan[c.s]||[]).filter(i=>i.x):[];
+    const donePi=planItems.filter(i=>i.d).length;
+    const hdrTitle=scope==='block'&&runLen>1
+      ?`週${DN[d]} · ${rowLabel(R[runS])}–${rowLabel(R[runE])}`
+      :`週${DN[d]} · ${rowLabel(R[ri])}`;
     const prog=c.d?1:c.m?2:0;
     pop.innerHTML=`
-      <div class="pop-hd"><h2 id="popt">週${DN[d]} · ${esc(rowLbl)}</h2><button class="x" data-x aria-label="關閉">×</button></div>
+      <div class="pop-hd"><h2 id="popt">${esc(hdrTitle)}</h2><button class="x" data-x aria-label="關閉">×</button></div>
+      ${runLen>1?`<div class="seg2"><button data-sc="block" aria-pressed="${scope==='block'}">套用整段（${runLen} 格）</button><button data-sc="single" aria-pressed="${scope==='single'}">僅改這 1 格</button></div>`:''}
       <div class="seg3">
         <button class="b-c" data-t="c" aria-pressed="${!!c.c}">上課</button>
         <button class="b-r" data-t="r" aria-pressed="${!!c.r}">讀書</button>
         <button class="b-o" data-t="o" aria-pressed="${!!c.o}">自由</button>
       </div>
-      ${c.o?'':`<div class="pop-sec"><span class="pop-lbl">科目</span><div class="chips">${slots().map(x=>`<button data-sl="${x.id}" aria-pressed="${x.id===c.s}">${esc(x.n)}</button>`).join('')}</div>${tx?`<p class="hint" style="margin:6px 0 0">${esc(tx)}</p>`:''}</div>`}
+      ${c.o?'':`<div class="pop-sec"><span class="pop-lbl">科目</span><div class="chips">${slots().map(x=>`<button data-sl="${x.id}" aria-pressed="${x.id===c.s}">${esc(x.n)}</button>`).join('')}</div>
+        ${s?`<div class="pop-plan"><div class="pop-plan-hd"><span>${esc(s.n)} 讀書安排（直接打勾）</span><span>${planItems.length?`${donePi}/${planItems.length}`:'尚未新增'}</span></div>
+          ${planItems.map(i=>`<label class="pop-pi ${i.d?'d':''}"><input type="checkbox" data-pi="${esc(c.s)}|${esc(i.id)}" ${i.d?'checked':''}><span>${esc(i.x)}</span></label>`).join('')}
+          <div class="pop-padd"><input type="text" id="popNewPi" placeholder="快速新增 ${esc(s.n)} 待辦…" maxlength="50"><button type="button" data-addpi>＋</button></div>
+        </div>`:''}</div>`}
       <div class="pop-sec"><label class="pop-lbl" for="ct">${c.o?'事件名稱':'備註（課名、教室、範圍）'}</label><input type="text" id="ct" value="${esc(c.t)}" maxlength="40" placeholder="${c.o?'例如：社團、健身…':'選填'}"></div>
       <div class="pop-sec"><span class="pop-lbl">進度執行狀態</span>
         <div class="seg3">
@@ -1254,10 +1700,7 @@ function openPop(k,anchor){
           <button class="b-miss" data-pr="2" aria-pressed="${prog===2}">✕ 沒照進度</button>
         </div>
       </div>
-      <div class="pop-row">
-        <span class="pop-lbl" style="margin:0">往下連續套用</span>
-        <div class="step"><button data-n="-1" aria-label="少一格" ${n<2?'disabled':''}>−</button><b>${n} 格</b><button data-n="1" aria-label="多一格" ${ri+n>=R.length?'disabled':''}>+</button></div>
-      </div>
+      ${scope==='single'?`<div class="pop-row"><span class="pop-lbl" style="margin:0">往下連續套用</span><div class="step"><button data-n="-1" aria-label="少一格" ${n<2?'disabled':''}>−</button><b>${n} 格</b><button data-n="1" aria-label="多一格" ${ri+n>=R.length?'disabled':''}>+</button></div></div>`:''}
       <div class="pop-ft">
         <button class="danger l" data-clr>清空</button>
         <button data-x>取消</button>
@@ -1267,54 +1710,74 @@ function openPop(k,anchor){
     positionPop(anchor);
   };
   draw();
-  pop.oninput=e=>{if(e.target.id==='ct')c.t=e.target.value};
+  const addPopPi=()=>{
+    const inp=$('#popNewPi'),val=inp?.value.trim();
+    if(!val||!c.s)return;
+    (edit().plan[c.s]??=[]).push({id:nid(),x:val,d:false});
+    commit();counts();draw();$('#popNewPi')?.focus();
+  };
+  pop.oninput=e=>{
+    if(e.target.id==='ct')c.t=e.target.value;
+    if(e.target.dataset.pi){
+      const[sl,id]=e.target.dataset.pi.split('|');
+      const it=edit().plan[sl]?.find(x=>x.id===id);
+      if(it){it.d=e.target.checked;commit();counts();draw()}
+    }
+  };
   pop.onkeydown=e=>{
-    if(e.key==='Enter'&&e.target.id==='ct'&&!e.isComposing){e.preventDefault();save(false)}
+    if(e.key==='Enter'&&!e.isComposing){
+      if(e.target.id==='ct'){e.preventDefault();save(false)}
+      else if(e.target.id==='popNewPi'){e.preventDefault();addPopPi()}
+    }
   };
   pop.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-    if(D.t){
+    if(D.sc){scope=D.sc;draw()}
+    else if(D.t){
       c[D.t]=!c[D.t];
       if(D.t==='o'){if(c.o)c.c=c.r=false}else if(c[D.t])c.o=false;
-      if(D.t==='c'&&c.c&&!c.r&&!c.t&&DEFAULT_CLASSES[k])c.t=DEFAULT_CLASSES[k];
+      if(D.t==='c'&&c.c&&!c.r&&!c.t&&baseClasses()[k])c.t=baseClasses()[k];
       if(!c.r){c.s='';if(!c.o&&!c.c){c.d=false;c.m=false}}
       draw();if(D.t==='o'&&c.o)$('#ct')?.focus();
     }else if(D.sl){c.s=c.s===D.sl?'':D.sl;if(c.s){c.r=true;c.o=false}draw()}
+    else if('addpi'in D)addPopPi();
     else if(D.pr!==undefined){const p=+D.pr;c.d=p===1;c.m=p===2;draw()}
     else if(D.n){n+=+D.n;draw()}
     else if('x'in D)closePop();
     else if('clr'in D)save(true);
     else if('ok'in D)save(false);
   };
-  $('#ct')?.focus({preventScroll:true});
 }
+
 document.addEventListener('pointerdown',e=>{
-  if(pop.hidden)return;
-  if(pop.contains(e.target)||e.target.closest('button[data-c]'))return;
-  closePop();
+  if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('button[data-c]'))closePop();
+  if(!wkPop.hidden&&!wkPop.contains(e.target)&&e.target!==$('#range'))closeWkPop();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&!pop.hidden)closePop();
+  if(e.key==='Escape'){closePop();closeWkPop()}
   if((e.ctrlKey||e.metaKey)&&!typing()){
     const k=e.key.toLowerCase();
     if(k==='z'&&!e.shiftKey&&hist.length){e.preventDefault();undo()}
     else if(((k==='z'&&e.shiftKey)||k==='y')&&future.length){e.preventDefault();redo()}
+  }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!typing()&&tab==='time'){
+    const map={'1':'edit','2':'c','3':'r','4':'o','5':'ok','6':'miss','7':'x'};
+    if(map[e.key]){brush=map[e.key];rTools();rGrid();requestAnimationFrame(syncStickyTop)}
   }
 });
 addEventListener('scroll',()=>{if(!pop.hidden){const a=$(`[data-c="${popKey}"]`);if(a)positionPop(a)}},{passive:true});
 
-/* ---------- Dialogs（模板 / 設定 / 備份） ---------- */
+/* ---------- Dialogs（模板 / 設定與固定課表 / 備份） ---------- */
 const dc=$('#dc');dc.addEventListener('click',e=>{if(e.target===dc)dc.close()});dc.addEventListener('close',()=>{if(later)refresh()});
 const PARTS=[['cells','時間表（上課、讀書、自由格）'],['own','時間表下方的「自己的時間」'],['plan','讀書安排'],['lp','每日的「預定」']];
 const has=(d,k)=>k==='cells'?Object.keys(d.cells||{}).length>0:k==='own'?(!!d.own||Object.values(d.log||{}).some(l=>l?.own)):k==='plan'?Object.values(d.plan||{}).some(a=>a.some(i=>i.x)):Object.values(d.log||{}).some(l=>l?.plan);
 function sum(d){const c=Object.values(d.cells||{}),n=Object.values(d.plan||{}).flat().filter(i=>i.x).length,t=[];
   const a=c.filter(x=>x.c).length,b=c.filter(x=>x.r).length;if(a)t.push(`上課 ${a} 格`);if(b)t.push(`讀書 ${b} 格`);const f=c.filter(x=>x.o).length;if(f)t.push(`自由 ${f} 格`);if(n)t.push(`安排 ${n} 項`);if(has(d,'lp'))t.push('每日預定');if(has(d,'own'))t.push('自己的時間');return t.join('・')||'空白'}
 const ck=(k,n,v,st='')=>`<label class="ck" ${st}><input type="checkbox" id="o-${k}" ${v?'checked':''}>${n}</label>`;
-const freshCells=c=>{const o=clone(c||{});Object.values(o).forEach(x=>{x.d=false;delete x.m});return o};
+const freshCells=c=>{const o={};for(const[k,v]of Object.entries(c||{})){const p=packCell({...v,d:false,m:false});if(p)o[k]=p}return o};
 const freshPlan=(p,todo)=>{const o={};for(const k in p||{}){const a=p[k].filter(i=>i.x&&!(todo&&i.d)).map(i=>({id:nid(),x:i.x,d:false}));if(a.length)o[k]=a}return o};
 
 function copyDlg(){
-  closePop();
+  closePop();closeWkPop();
   const T=tpls(),S=srcWeeks(),pv=prevWeek();let more=false,src=T[0]||(pv||S[0]?key(pv||S[0]):'');
   const show=()=>{if(!dc.open)dc.showModal()};
   const draw=()=>{
@@ -1323,26 +1786,26 @@ function copyDlg(){
     dc.innerHTML=`<h2 id="dct">複製到 ${rng(week)}</h2>
     <h3>我的模板</h3>${T.length?`<div class="tl">${T.map(k=>row(k,docs[k].name,sum(docs[k]))).join('')}</div><button class="add" data-mg style="margin-top:6px">改名或刪除模板</button>`:`<p class="hint">還沒有模板。把填好的一週按「存成模板」，就會出現在這裡。</p>`}
     ${S.length?`<h3>填過的週</h3><div class="tl">${near.map(w=>row(key(w),(w===pv?'前一週 ':'')+rng(w),sum(docs[key(w)]))).join('')}</div>${!more&&S.length>1?'<button class="add" data-more style="margin-top:6px">顯示其他週</button>':''}`:''}
-    ${d?`<h3>要帶哪些</h3>${PARTS.filter(([k])=>has(d,k)).map(([k,n])=>ck(k,n,1)+(k==='plan'&&wk?ck('todo','只帶還沒完成的',0,'style="padding-left:24px"'):'')).join('')}${wk?ck('ll','每日的實際、進度執行、學習狀態、下一步、自己的時間',0):''}
+    ${d?`<h3>要帶哪些</h3>${PARTS.filter(([k])=>has(d,k)).map(([k,n])=>ck(k,n,1)+(k==='plan'&&wk?ck('todo','只帶還沒完成的',0,'style="padding-left:24px"'):'')).join('')}${wk?ck('ll','每日的實際、學習狀態、下一步、自己的時間',0):''}
     <p class="hint" style="margin-top:8px">${filled(W())?'這週已填的同一部分會被取代，按錯可以復原。':'完成的勾選會重新開始。'}</p>`:''}
     <div class="ft"><button data-x>${d?'取消':'知道了'}</button>${d?'<button class="go" data-ok>複製</button>':''}</div>`};
-  draw();dc.oninput=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  draw();dc.oninput=null;dc.onsubmit=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
     if('x'in D)return dc.close();
     if(D.src){src=D.src;const y=dc.scrollTop;draw();dc.scrollTop=y;return}
     if('more'in D){more=true;return draw()}
     if('mg'in D)return manage();
     const on=k=>!!$('#o-'+k)?.checked,s=clone({...blank(),...docs[src]});
     if(![...PARTS.map(x=>x[0]),'ll'].some(on))return dc.close();
-    mark();const w=edit();
+    mark(true);const w=edit();
     if(on('cells'))w.cells=freshCells(s.cells);
     if(on('own')){w.own=s.own;for(let i=0;i<7;i++){if(s.log[i]?.own){const l=w.log[i]??={};l.own=s.log[i].own}}}
     if(on('plan'))w.plan=freshPlan(s.plan,on('todo'));
-    for(let i=0;i<7;i++){const a=s.log[i]||{},l=w.log[i]??={};if(on('lp'))l.plan=a.plan||'';if(on('ll'))for(const k of['min','act','st','trk','note','next','own'])l[k]=a[k]??(k==='min'||k==='st'||k==='trk'?0:'')}
+    for(let i=0;i<7;i++){const a=s.log[i]||{},l=w.log[i]??={};if(on('lp'))l.plan=a.plan||'';if(on('ll'))for(const k of['min','act','st','note','next','own'])l[k]=a[k]??(k==='min'||k==='st'?0:'');const pk=packLog(l);if(pk)w.log[i]=pk;else delete w.log[i]}
     commit();dc.close();render();toast('已複製',true)};
   show();
 }
 function saveDlg(){
-  closePop();
+  closePop();closeWkPop();
   if(!filled(W()))return toast('這週還沒填，先填好再存成模板');
   const T=tpls(),w=W(),P=PARTS.filter(([k])=>has(w,k));
   if(!P.length)return toast('這週還沒有可以存成模板的計畫');
@@ -1354,7 +1817,7 @@ function saveDlg(){
   <div class="ft"><button data-x>取消</button><button class="go" data-ok>儲存</button></div>`;
   const err=t=>{$('#te').textContent=t;$('#te').hidden=!t};
   dc.oninput=e=>{err('');if(e.target.id==='tw')$('#tnw').hidden=!!e.target.value};
-  dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return dc.close();
+  dc.onsubmit=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return dc.close();
     const on=k=>!!$('#o-'+k)?.checked,old=$('#tw')?.value||'',name=old?docs[old].name:$('#tn').value.trim();
     if(!name){err('請先取一個名稱。');return $('#tn').focus()}
     if(!old&&T.some(k=>docs[k].name===name))return err('已經有同名的模板，換個名稱，或在「存到」選擇取代它。');
@@ -1371,7 +1834,7 @@ function manage(){
   const draw=()=>dc.innerHTML=`<h2 id="dct">我的模板</h2>${Object.keys(N).filter(k=>!del.has(k)).map(k=>`<div class="er" style="grid-template-columns:minmax(0,1fr) 82px"><input type="text" data-k="${k}" value="${esc(N[k])}" maxlength="20" aria-label="模板名稱"><button class="x ${sure===k?'sure':''}" style="font-size:12.5px;width:auto" data-rm="${k}">${sure===k?'確定刪除':'刪除'}</button></div>`).join('')||'<p class="hint">按「儲存」後，模板就會刪除。</p>'}
   <p class="err" id="te" role="alert" hidden></p><div class="ft"><button data-x>取消</button><button class="go" data-ok>儲存</button></div>`;
   draw();dc.oninput=e=>{const k=e.target.dataset.k;if(k)N[k]=e.target.value};
-  dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+  dc.onsubmit=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
     if(D.rm){if(sure===D.rm){del.add(D.rm);sure=''}else sure=D.rm;return draw()}
     if('x'in D)return copyDlg();
     const L=Object.keys(N).filter(k=>!del.has(k)),V=L.map(k=>N[k].trim()),bad=V.some(v=>!v)?'名稱不能空白。':new Set(V).size<V.length?'模板名稱不能重複。':'';
@@ -1380,38 +1843,67 @@ function manage(){
 }
 $('#copy').onclick=$('#copy2').onclick=copyDlg;$('#save').onclick=saveDlg;
 
-/* 設定 */
+/* 設定（科目、時段與固定課表管理） */
 $('#cfg').onclick=()=>{
-  closePop();
-  const c=clone({subjects:cfg().subjects,rows:cfg().rows});
+  closePop();closeWkPop();
+  const c=clone({subjects:cfg().subjects,rows:cfg().rows,baseClasses:baseClasses(),deadlines:deadlines()});
   const li=(k,n)=>`<h3>${n}</h3>${c[k].map((x,i)=>`<div class="er"><input type="text" data-k="${k}" data-x2="${i}" value="${esc(x.n)}" maxlength="${k==='rows'?8:3}" aria-label="${n} ${i+1}"><button class="x" data-rm="${k}|${i}" aria-label="刪除 ${esc(x.n)}">×</button></div>`).join('')}<button class="add" data-ad="${k}">＋ 新增${n}</button>`;
-  const draw=()=>dc.innerHTML=`<h2 id="dct">科目和時段</h2><p class="hint">每一週都會一起改。刪掉的欄位會從畫面隱藏。</p>${li('subjects','科目')}${li('rows','時段')}<div class="ft"><button data-x>取消</button><button class="go" data-ok>儲存</button></div>`;
+  const draw=()=>{
+    const bcCnt=Object.keys(c.baseClasses||{}).length;
+    dc.innerHTML=`<h2 id="dct">科目、時段與固定課表</h2>
+      <p class="hint">修改會套用到所有週。固定課表不再自動覆蓋您刪掉的節次，只會在手動填入時套用。</p>
+      <h3>固定課表（目前 ${bcCnt} 節）</h3>
+      <div class="sb" style="margin-bottom:8px">
+        <button data-bc="fromWeek">把本週上課存為固定課表</button>
+        <button data-bc="applyNow">套用到本週空白上課格</button>
+        <button data-bc="reset">還原預設 27 節</button>
+      </div>
+      ${li('subjects','科目')}${li('rows','時段')}
+      <div class="ft"><button data-x>取消</button><button class="go" data-ok>儲存</button></div>`;
+  };
   draw();dc.oninput=e=>{const D=e.target.dataset;if(D.k)c[D.k][D.x2].n=e.target.value};
-  dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-    if(D.rm){const[k,i]=D.rm.split('|');if(c[k].length>1)c[k].splice(i,1);draw()}
+  dc.onsubmit=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+    if(D.bc==='fromWeek'){
+      const m={};
+      for(const[k,v]of Object.entries(W().cells||{}))if(v.c&&v.t)m[k]=v.t;
+      if(!Object.keys(m).length)return toast('本週沒有含課名的上課格');
+      c.baseClasses=m;draw();toast(`已擷取本週 ${Object.keys(m).length} 節課表，按儲存即生效`);
+    }else if(D.bc==='applyNow'){
+      docs.config={...c,v:2};touch('config');
+      mark();const n=applyBaseClasses(edit(),true);commit();dc.close();render();
+      toast(n?`已套用 ${n} 節固定課表到本週`:'本週固定課表時段皆已有內容',true);
+    }else if(D.bc==='reset'){c.baseClasses=clone(DEFAULT_CLASSES);draw();toast('已恢復預設 27 節課表')}
+    else if(D.rm){const[k,i]=D.rm.split('|');if(c[k].length>1)c[k].splice(i,1);draw()}
     else if(D.ad){c[D.ad].push({id:'u'+nid(),n:''});draw();[...dc.querySelectorAll(`[data-k="${D.ad}"]`)].pop().focus()}
     else if('x'in D)dc.close();
-    else{for(const k of['subjects','rows'])c[k]=c[k].map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!c.subjects.length||!c.rows.length)return;docs.config={...c,v:2};touch('config');dc.close();render()}};
+    else{for(const k of['subjects','rows'])c[k]=c[k].map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!c.subjects.length||!c.rows.length)return;docs.config={...c,v:2};touch('config');dc.close();render();toast('設定已儲存')}};
   dc.showModal();
 };
 
 /* 備份與還原 */
 $('#exp').onclick=()=>{
-  const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,saved:new Date().toISOString(),docs},null,1)],{type:'application/json'}));
-  const a=document.createElement('a');a.href=u;a.download='planner-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);toast('備份已下載');
+  const packed={};for(const id of Object.keys(docs))if(mineId(id))packed[id]=packDoc(id,docs[id]);
+  const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,saved:new Date().toISOString(),docs:packed})],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='planner-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);toast('精簡備份已下載');
 };
 $('#imp').onclick=()=>$('#file').click();
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),txt=x=>typeof x==='string'?x:typeof x==='number'?String(x):'';
 function tidy(id,d){
   if(!obj(d))return null;
   const key=k=>/^[\w-]{1,40}$/.test(k);
-  if(id==='config'){const L=a=>Array.isArray(a)?a.filter(x=>obj(x)&&key(x.id)&&txt(x.n)).map(x=>({id:x.id,n:txt(x.n)})):[];const c={v:d.v,at:+d.at||0,subjects:L(d.subjects),rows:L(d.rows)};return c.subjects.length&&c.rows.length?up(c):null}
+  if(id==='config'){
+    const L=a=>Array.isArray(a)?a.filter(x=>obj(x)&&key(x.id)&&txt(x.n)).map(x=>({id:x.id,n:txt(x.n)})):[];
+    const c={v:d.v,at:+d.at||0,subjects:L(d.subjects),rows:L(d.rows)};
+    if(obj(d.baseClasses)){c.baseClasses={};for(const[k,v]of Object.entries(d.baseClasses))if(key(k)&&txt(v))c.baseClasses[k]=txt(v)}
+    if(Array.isArray(d.deadlines))c.deadlines=d.deadlines.filter(x=>obj(x)&&txt(x.title)&&txt(x.date)).map(x=>({id:key(x.id)?x.id:nid(),title:txt(x.title),date:txt(x.date),kind:x.kind==='hw'?'hw':'exam',d:!!x.d}));
+    return c.subjects.length&&c.rows.length?up(c):null;
+  }
   if(!/^(w\d{4}-\d\d-\d\d|t_\w{1,20})$/.test(id))return null;
   const o={v:d.v,at:+d.at||0,cells:{},own:txt(d.own),plan:{},log:{}};
   if(id[0]==='t'){o.name=txt(d.name)||'未命名模板';o.made=+d.made||0}
-  for(const[k,c]of Object.entries(obj(d.cells)?d.cells:{}))if(key(k)&&obj(c)){const x={c:!!c.c,r:!!c.r,o:!!c.o,d:!!c.d,s:txt(c.s),t:txt(c.t)};if(c.m&&!c.d)x.m=true;o.cells[k]=x}
+  for(const[k,c]of Object.entries(obj(d.cells)?d.cells:{}))if(key(k)&&obj(c)){const p=packCell({c:!!c.c,r:!!c.r,o:!!c.o,d:!!c.d,m:!!c.m,s:txt(c.s),t:txt(c.t)});if(p)o.cells[k]=p}
   for(const[k,a]of Object.entries(obj(d.plan)?d.plan:{}))if(key(k)&&Array.isArray(a))o.plan[k]=a.filter(obj).map(i=>({id:nid(),x:txt(i.x),d:!!i.d}));
-  for(const[k,l]of Object.entries(obj(d.log)?d.log:{}))if(/^[0-6]$/.test(k)&&obj(l))o.log[k]={plan:txt(l.plan),min:+l.min||0,act:txt(l.act),st:+l.st||0,trk:+l.trk||0,note:txt(l.note),next:txt(l.next),own:txt(l.own)};
+  for(const[k,l]of Object.entries(obj(d.log)?d.log:{}))if(/^[0-6]$/.test(k)&&obj(l)){const p=packLog({plan:txt(l.plan),min:+l.min||0,act:txt(l.act),st:+l.st||0,trk:+l.trk||0,note:txt(l.note),next:txt(l.next),own:txt(l.own)});if(p)o.log[k]=p}
   return up(o);
 }
 $('#file').onchange=async e=>{
@@ -1419,7 +1911,7 @@ $('#file').onchange=async e=>{
   const N={};try{const j=JSON.parse(await f.text());if(j.app!==KEY||!obj(j.docs))throw 0;for(const id in j.docs){const d=tidy(id,j.docs[id]);if(d)N[id]=d}if(!Object.keys(N).length)throw 0}catch{return toast('這不是時間表的備份檔')}
   const w=Object.keys(N).filter(k=>k[0]==='w').length,t=Object.keys(N).filter(k=>k.startsWith('t_')).length;
   dc.innerHTML=`<h2 id="dct">還原備份</h2><p>備份裡有 ${w} 週、${t} 個模板${N.config?'，還有科目和時段設定':''}。</p><p class="hint">這台裝置上相同的週、模板和設定會被備份取代，其他內容會保留。</p><div class="ft"><button data-x>取消</button><button class="go" data-ok>還原</button></div>`;
-  dc.oninput=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ok'in b.dataset){Object.assign(docs,N);for(const id in N){if((/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id))&&filled(docs[id])){seedClasses(docs[id],true);migrateMissed(docs[id])}docs[id].at=Date.now()}hist=[];future=[];persist();queue();toast('已還原')}dc.close();render()};
+  dc.oninput=null;dc.onsubmit=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('ok'in b.dataset){Object.assign(docs,N);for(const id in N){if(/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id))migrateMissed(docs[id]);docs[id].at=Date.now()}hist=[];future=[];persist();queue();toast('已還原')}dc.close();render()};
   dc.showModal();
 };
 boot();
