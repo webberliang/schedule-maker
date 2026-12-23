@@ -1,12 +1,12 @@
 {
-  "name": "學期各科進度",
-  "short_name": "各科進度",
+  "name": "時間表",
+  "short_name": "時間表",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#fff27a",
+  "background_color": "#FAFAFA",
+  "theme_color": "#FAFAFA",
   "icons": [
     {
       "src": "icon-192.png",
