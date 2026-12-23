@@ -317,12 +317,51 @@ main{padding-block:14px 96px}
 .c.pop-active .ev{box-shadow:inset 0 0 0 1.5px var(--accent)!important;z-index:4}
 .c.pop-active:not(:has(.ev)){background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
 
-/* ---------- Own time card ---------- */
-.card-box{
+/* ---------- Own time card (7 daily aligned cells) ---------- */
+.own-card{
   background:var(--card);border:1px solid var(--rule);border-radius:12px;
-  padding:14px 16px;margin-top:14px;box-shadow:var(--shadow-sm);
+  margin-top:12px;box-shadow:var(--shadow-sm);overflow:hidden;
 }
-.card-box label.own{display:block;font-weight:600;font-size:13.5px;margin-bottom:8px;color:var(--ink)}
+.own-mob-hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 14px 8px;border-bottom:1px solid var(--rule);
+}
+.own-mob-hd b{font-size:13.5px;font-weight:700;color:var(--ink)}
+.own-mob-hd small{font-size:11.5px;color:var(--mute)}
+.own-grid{display:grid;grid-template-columns:1fr}
+.own-gutter{display:none}
+.own-cell{
+  display:flex;flex-direction:column;gap:4px;padding:8px 12px;
+  border-bottom:1px solid var(--rule);background:transparent;
+}
+.own-cell:last-child{border-bottom:0}
+.own-cell.is-today{background:var(--today-bg)}
+.own-cell-hd{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.1}
+.own-cell.is-today .own-cell-hd{color:var(--accent)}
+.own-cell textarea{
+  border-color:transparent;background:transparent;padding:4px 6px;min-height:48px;
+  font-size:12.5px;line-height:1.45;border-radius:6px;
+}
+.own-cell textarea:hover{background:color-mix(in srgb,var(--soft) 70%,transparent)}
+.own-cell textarea:focus{background:var(--card);border-color:var(--accent)}
+.own-legacy{
+  padding:8px 14px;border-top:1px solid var(--rule);background:var(--soft);
+  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);
+}
+.own-legacy input{min-height:30px;padding:3px 8px;font-size:12.5px}
+@media(min-width:720px){
+  .own-mob-hd{display:none}
+  .own-grid{grid-template-columns:minmax(44px,62px) repeat(7,minmax(0,1fr))}
+  .own-gutter{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:8px 4px;border-right:1px solid var(--rule);
+    font-size:11.5px;font-weight:600;line-height:1.3;text-align:center;color:var(--mute);
+    background:var(--card);
+  }
+  .own-cell{padding:7px 6px 6px;border-bottom:0;border-right:1px solid var(--rule)}
+  .own-cell:last-child{border-right:0}
+  .own-cell textarea{min-height:64px;padding:4px 5px}
+}
 
 /* ---------- Plan Tab (讀書安排) ---------- */
 .sub-card{
@@ -506,9 +545,10 @@ details[open] summary::before{content:'▾'}
       </div>
     </div>
     <div class="grid-card"><div class="grid" id="grid"></div></div>
-    <div class="card-box">
-      <label class="own" for="own">自己的時間</label>
-      <textarea id="own" rows="1" data-p="own" placeholder="記錄本週給自己的空檔、調整或備忘…"></textarea>
+    <div class="own-card">
+      <div class="own-mob-hd"><b>自己的時間</b><small>每日獨立紀錄・與本週紀錄同步</small></div>
+      <div class="own-grid" id="ownGrid"></div>
+      <div class="own-legacy" id="ownLegacy" hidden><span>舊版整週備忘</span><input type="text" id="own" data-p="own"></div>
     </div>
   </section>
 
@@ -969,9 +1009,17 @@ function cell(r,i,c,f){
   }
   return`<button class="${cls}" data-c="${k}" aria-label="週${DN[i]} ${esc(r.n)} ${kindTxt} ${esc(s?.n||'')} ${esc(c?.t||'')}${stTxt}">${inner}</button>`;
 }
+function rOwn(){
+  const w=W(),L=w.log||{},t=ymd(new Date());
+  $('#ownGrid').innerHTML='<div class="own-gutter" title="每日自己的時間（與本週紀錄同步）"><span>自己的</span><span>時間</span></div>'+[...DN].map((d,i)=>{
+    const a=addD(week,i),isTd=ymd(a)===t;
+    return`<div class="own-cell ${isTd?'is-today':''}"><label class="own-cell-hd" for="own-${i}"><span>週${d}</span><span>${md(a)}</span></label><textarea id="own-${i}" rows="2" data-p="log.${i}.own" aria-label="週${d} 自己的時間" placeholder="寫點什麼…">${esc(L[i]?.own||'')}</textarea></div>`;
+  }).join('');
+  $('#ownLegacy').hidden=!w.own;
+  $('#own').value=w.own||'';
+}
 function rTime(){
-  rTools();rGrid();
-  $('#own').value=W().own;
+  rTools();rGrid();rOwn();
 }
 function rPlan(){
   const w=W(),n={};Object.values(w.cells).forEach(c=>{if(c.s)n[c.s]=(n[c.s]||0)+1});
@@ -1258,9 +1306,9 @@ addEventListener('scroll',()=>{if(!pop.hidden){const a=$(`[data-c="${popKey}"]`)
 /* ---------- Dialogs（模板 / 設定 / 備份） ---------- */
 const dc=$('#dc');dc.addEventListener('click',e=>{if(e.target===dc)dc.close()});dc.addEventListener('close',()=>{if(later)refresh()});
 const PARTS=[['cells','時間表（上課、讀書、自由格）'],['own','時間表下方的「自己的時間」'],['plan','讀書安排'],['lp','每日的「預定」']];
-const has=(d,k)=>k==='cells'?Object.keys(d.cells||{}).length>0:k==='own'?!!d.own:k==='plan'?Object.values(d.plan||{}).some(a=>a.some(i=>i.x)):Object.values(d.log||{}).some(l=>l?.plan);
+const has=(d,k)=>k==='cells'?Object.keys(d.cells||{}).length>0:k==='own'?(!!d.own||Object.values(d.log||{}).some(l=>l?.own)):k==='plan'?Object.values(d.plan||{}).some(a=>a.some(i=>i.x)):Object.values(d.log||{}).some(l=>l?.plan);
 function sum(d){const c=Object.values(d.cells||{}),n=Object.values(d.plan||{}).flat().filter(i=>i.x).length,t=[];
-  const a=c.filter(x=>x.c).length,b=c.filter(x=>x.r).length;if(a)t.push(`上課 ${a} 格`);if(b)t.push(`讀書 ${b} 格`);const f=c.filter(x=>x.o).length;if(f)t.push(`自由 ${f} 格`);if(n)t.push(`安排 ${n} 項`);if(has(d,'lp'))t.push('每日預定');if(d.own)t.push('自己的時間');return t.join('・')||'空白'}
+  const a=c.filter(x=>x.c).length,b=c.filter(x=>x.r).length;if(a)t.push(`上課 ${a} 格`);if(b)t.push(`讀書 ${b} 格`);const f=c.filter(x=>x.o).length;if(f)t.push(`自由 ${f} 格`);if(n)t.push(`安排 ${n} 項`);if(has(d,'lp'))t.push('每日預定');if(has(d,'own'))t.push('自己的時間');return t.join('・')||'空白'}
 const ck=(k,n,v,st='')=>`<label class="ck" ${st}><input type="checkbox" id="o-${k}" ${v?'checked':''}>${n}</label>`;
 const freshCells=c=>{const o=clone(c||{});Object.values(o).forEach(x=>{x.d=false;delete x.m});return o};
 const freshPlan=(p,todo)=>{const o={};for(const k in p||{}){const a=p[k].filter(i=>i.x&&!(todo&&i.d)).map(i=>({id:nid(),x:i.x,d:false}));if(a.length)o[k]=a}return o};
@@ -1287,7 +1335,7 @@ function copyDlg(){
     if(![...PARTS.map(x=>x[0]),'ll'].some(on))return dc.close();
     mark();const w=edit();
     if(on('cells'))w.cells=freshCells(s.cells);
-    if(on('own'))w.own=s.own;
+    if(on('own')){w.own=s.own;for(let i=0;i<7;i++){if(s.log[i]?.own){const l=w.log[i]??={};l.own=s.log[i].own}}}
     if(on('plan'))w.plan=freshPlan(s.plan,on('todo'));
     for(let i=0;i<7;i++){const a=s.log[i]||{},l=w.log[i]??={};if(on('lp'))l.plan=a.plan||'';if(on('ll'))for(const k of['min','act','st','trk','note','next','own'])l[k]=a[k]??(k==='min'||k==='st'||k==='trk'?0:'')}
     commit();dc.close();render();toast('已複製',true)};
@@ -1311,7 +1359,8 @@ function saveDlg(){
     if(!name){err('請先取一個名稱。');return $('#tn').focus()}
     if(!old&&T.some(k=>docs[k].name===name))return err('已經有同名的模板，換個名稱，或在「存到」選擇取代它。');
     if(!P.some(([k])=>on(k)))return err('至少選一個要存的部分。');
-    const id=old||'t_'+nid(),log={};if(on('lp'))for(const i in w.log)if(w.log[i]?.plan)log[i]={plan:w.log[i].plan};
+    const id=old||'t_'+nid(),log={};
+    for(const i in w.log){const o={};if(on('lp')&&w.log[i]?.plan)o.plan=w.log[i].plan;if(on('own')&&w.log[i]?.own)o.own=w.log[i].own;if(Object.keys(o).length)log[i]=o}
     docs[id]={v:2,name,made:docs[old]?.made||Date.now(),cells:on('cells')?freshCells(w.cells):{},own:on('own')?w.own:'',plan:on('plan')?freshPlan(w.plan):{},log};
     touch(id);dc.close();render();toast(`已存成模板「${name}」`)};
   if(!dc.open)dc.showModal();
