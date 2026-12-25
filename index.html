@@ -744,8 +744,8 @@ main{padding-block:8px 64px}
 .seg3 button.b-ok[aria-pressed=true]{background:var(--ok-bg);color:var(--ok-ink)}
 .seg3 button.b-miss[aria-pressed=true]{background:var(--miss-bg);color:var(--miss-ink)}
 
-.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-.chips button{min-height:28px;padding:0 2px;font-size:12px;font-weight:600;border-radius:6px;background:var(--card)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px}
+.chips button{min-height:28px;padding:0 5px;font-size:12px;font-weight:600;border-radius:6px;background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips button[aria-pressed=true]{background:var(--std-bg);border-color:var(--std-bar);color:var(--std-ink);box-shadow:0 0 0 1px var(--std-bar)}
 .chips.act-chips button[aria-pressed=true]{background:var(--free-bg);border-color:var(--free-bar);color:var(--free-ink);box-shadow:0 0 0 1px var(--free-bar)}
 .pop-plan{
@@ -852,7 +852,7 @@ details[open] summary::before{content:'▾'}
 <main><div class="in">
   <div class="dl-bar" id="dlBar" hidden></div>
   <div class="slp-bar" id="sleepBar" hidden></div>
-  <div class="empty" id="empty" hidden><span>這週還沒填。</span><div class="sb"><button id="fillCls">填入預設課表</button><button class="go" id="copy2">複製模板</button></div></div>
+  <div class="empty" id="empty" hidden><span>這週還沒填。</span><div class="sb"><button data-wk-cats>✎ 設定本週科目</button><button id="fillCls">填入預設課表</button><button class="go" id="copy2">複製模板</button></div></div>
 
   <section id="v-time">
     <div class="tools-wrap" id="tbWrap">
@@ -933,11 +933,19 @@ function packLog(l){
   if(+l.trk>0)o.trk=+l.trk;
   return Object.keys(o).length?o:null;
 }
+function packCats(a){
+  if(!Array.isArray(a))return null;
+  const out=a.filter(x=>x&&typeof x==='object'&&x.id&&x.n).map(x=>({id:String(x.id),n:String(x.n).trim()})).filter(x=>x.n);
+  return out.length?out:null;
+}
 function packDoc(id,d){
   if(!d||d.del)return d;
   if(id==='config')return d;
   const o={v:2,at:d.at||0,cells:{},own:d.own||'',plan:{},log:{}};
   if(d.review)o.review=String(d.review);
+  const ps=packCats(d.subjects),pa=packCats(d.activities);
+  if(ps)o.subjects=ps;
+  if(pa)o.activities=pa;
   if(id[0]==='t'){o.name=d.name||'未命名模板';o.made=d.made||0}
   for(const[k,c]of Object.entries(d.cells||{})){const p=packCell(c);if(p)o.cells[k]=p}
   for(const[k,a]of Object.entries(d.plan||{})){if(Array.isArray(a)&&a.length)o.plan[k]=a.map(i=>({id:i.id,x:i.x||'',...(i.d?{d:true}:{d:false})}))}
@@ -968,14 +976,24 @@ const key=w=>'w'+w;
 const blank=()=>({v:2,cells:{},own:'',review:'',plan:{},log:{}});
 const W=()=>({...blank(),...docs[key(week)]});
 const edit=()=>{const k=key(week);docs[k]={...blank(),...docs[k]};return docs[k]};
-const slots=()=>cfg().subjects.flatMap(s=>[1,2,3].map(n=>({id:s.id+'_'+n,n:s.n+n,c:s.n+CIR[n-1],act:false})));
-const actSlots=()=>actList().flatMap(a=>[1,2,3].map(n=>({id:a.id+'_'+n,n:a.n+n,c:a.n+CIR[n-1],act:true})));
-const allSlots=()=>[...slots(),...actSlots()];
-const slotOf=id=>allSlots().find(s=>s.id===id);
+const subjectsOf=d=>Array.isArray(d?.subjects)&&d.subjects.length?d.subjects:cfg().subjects;
+const activitiesOf=d=>Array.isArray(d?.activities)&&d.activities.length?d.activities:actList();
+const hasCustomCats=d=>!!(d?.subjects?.length||d?.activities?.length);
+const slotsOf=(d=W())=>subjectsOf(d).flatMap(s=>[1,2,3].map(n=>({id:s.id+'_'+n,n:s.n+n,c:s.n+CIR[n-1],act:false})));
+const actSlotsOf=(d=W())=>activitiesOf(d).flatMap(a=>[1,2,3].map(n=>({id:a.id+'_'+n,n:a.n+n,c:a.n+CIR[n-1],act:true})));
+const allSlotsOf=(d=W())=>[...slotsOf(d),...actSlotsOf(d)];
+const slots=()=>slotsOf(W());
+const actSlots=()=>actSlotsOf(W());
+const allSlots=()=>allSlotsOf(W());
+const slotOf=(id,d=W())=>allSlotsOf(d).find(s=>s.id===id)||allSlotsOf(cfg()).find(s=>s.id===id);
 const logFilled=l=>l&&['plan','act','next','own','note','st','trk','bo','wu'].some(k=>l[k])||l?.min>0;
 const filled=w=>!!w&&(Object.keys(w.cells||{}).length>0||!!w.own||!!w.review||Object.values(w.plan||{}).some(a=>a.some(i=>i.x))||Object.values(w.log||{}).some(logFilled));
 const isMainSubj=s=>!!s&&/^(材|電|結|日)/.test(s.n);
 const isMainCourse=name=>/^(材料熱力學|電路學|結晶繞射|初級日語)/.test(String(name||'').trim());
+const VACATION_PRESET={
+  subjects:['英文','預習','專案','閱讀','其他'].map((n,i)=>({id:'vs'+(i+1),n})),
+  activities:['運動','社團','旅遊','生活','其他'].map((n,i)=>({id:'va'+(i+1),n})),
+};
 
 function applyBaseClasses(doc,fillEmpty=true){
   if(!doc||!doc.cells)return 0;
@@ -1047,16 +1065,17 @@ function migrateScheduleModel(){
     if(!(/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id)))continue;
     const doc=docs[id];
     if(!doc||!doc.cells)continue;
+    const docActIds=new Set([...actIds,...activitiesOf(doc).map(a=>a.id)]);
     let ch=false;
     for(const k of Object.keys(doc.cells)){
       const c=doc.cells[k];if(!c)continue;
       const gid=groupIdOf(c.s);
-      if(gid&&actIds.has(gid)&&!c.o){
+      if(gid&&docActIds.has(gid)&&!c.o){
         doc.cells[k]=packCell({o:true,s:c.s,t:c.t||'',d:!!c.d,m:!!c.m});
         ch=true;
       }else if(c.o&&!c.s){
         const mapped=classifyFreeText(c.t,ids);
-        if(actIds.has(groupIdOf(mapped))){
+        if(docActIds.has(groupIdOf(mapped))){
           doc.cells[k]=packCell({...c,s:mapped});
           ch=true;
         }
@@ -1556,12 +1575,12 @@ function render(){
   if(tab==='time')requestAnimationFrame(syncStickyTop);
 }
 function topQuickSlots(isAct){
-  const list=isAct?actSlots():slots(),cnt={};
-  for(const c of Object.values(W().cells||{})){
+  const w=W(),list=isAct?actSlotsOf(w):slotsOf(w),cnt={};
+  for(const c of Object.values(w.cells||{})){
     if(isAct?c.o:c.r)if(c.s)cnt[c.s]=(cnt[c.s]||0)+1;
   }
   const used=list.filter(s=>cnt[s.id]).sort((a,b)=>cnt[b.id]-cnt[a.id]);
-  const fallback=isAct?actList().map(a=>actSlots().find(s=>s.id===a.id+'_1')).filter(Boolean):cfg().subjects.map(s=>slots().find(x=>x.id===s.id+'_1')).filter(Boolean);
+  const fallback=isAct?activitiesOf(w).map(a=>actSlotsOf(w).find(s=>s.id===a.id+'_1')).filter(Boolean):subjectsOf(w).map(s=>slotsOf(w).find(x=>x.id===s.id+'_1')).filter(Boolean);
   const out=[];
   for(const x of[...used,...fallback]){if(x&&!out.some(y=>y.id===x.id))out.push(x);if(out.length>=5)break}
   return out;
@@ -1604,8 +1623,8 @@ function rTools(){
   const qStudy=brush==='r'?topQuickSlots(false):[];
   const qAct=brush==='o'?topQuickSlots(true):[];
   tb.innerHTML=`<div class="tools-grp">${B.map(([k,n,c,ic,hk])=>`<button data-b="${k}" class="${c}" aria-pressed="${brush===k}" title="快捷鍵 ${hk}">${ic}${n}</button>`).join('')}</div>`
-   +(brush==='r'?`<span class="tools-sep"></span><div class="q-chips">${qStudy.map(s=>`<button data-qs="${s.id}" aria-pressed="${bslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="bslot" aria-label="讀哪一科"><option value="">全部科目…</option>${slots().map(s=>`<option value="${s.id}" ${s.id===bslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select>`:'')
-   +(brush==='o'?`<span class="tools-sep"></span><div class="q-chips act">${qAct.map(s=>`<button data-qas="${s.id}" aria-pressed="${baslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="baslot" aria-label="時間安排分類"><option value="">不分類</option>${actSlots().map(s=>`<option value="${s.id}" ${s.id===baslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select><input type="text" id="bfree" aria-label="事件備註" placeholder="備註文字（選填）" maxlength="40" value="${esc(bfree)}">`:'');
+   +(brush==='r'?`<span class="tools-sep"></span><div class="q-chips">${qStudy.map(s=>`<button data-qs="${s.id}" aria-pressed="${bslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="bslot" aria-label="讀哪一科"><option value="">全部科目…</option>${slots().map(s=>`<option value="${s.id}" ${s.id===bslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select><button data-wk-cats title="增刪或改名只屬於本週的科目">✎ 本週科目</button>`:'')
+   +(brush==='o'?`<span class="tools-sep"></span><div class="q-chips act">${qAct.map(s=>`<button data-qas="${s.id}" aria-pressed="${baslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="baslot" aria-label="時間安排分類"><option value="">不分類</option>${actSlots().map(s=>`<option value="${s.id}" ${s.id===baslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select><input type="text" id="bfree" aria-label="事件備註" placeholder="備註文字（選填）" maxlength="40" value="${esc(bfree)}"><button data-wk-cats title="增刪或改名只屬於本週的分類">✎ 本週分類</button>`:'');
 }
 function rGrid(){
   const w=W(),R=cfg().rows,t=ymd(new Date()),days=visibleDays();
@@ -1692,7 +1711,7 @@ function rTime(){rTools();rGrid();rSlpQuick()}
 function rTodo(){
   const w=W(),n={};
   Object.values(w.cells||{}).forEach(c=>{if(c.s)n[c.s]=(n[c.s]||0)+1});
-  const acts=actList(),catCnt={},catNotes={};
+  const subjs=subjectsOf(w),acts=activitiesOf(w),catCnt={},catNotes={};
   for(const c of Object.values(w.cells||{})){
     if(!c.o)continue;
     const aid=groupIdOf(c.s),a=acts.find(x=>x.id===aid),lbl=a?a.n:'未分類';
@@ -1721,13 +1740,14 @@ function rTodo(){
     return{html,hiddenCnt};
   };
 
-  const stdRes=todoFilter==='act'?{html:'',hiddenCnt:0}:buildCards(cfg().subjects,false);
+  const stdRes=todoFilter==='act'?{html:'',hiddenCnt:0}:buildCards(subjs,false);
   const actRes=todoFilter==='study'?{html:'',hiddenCnt:0}:buildCards(acts,true);
   const totalHidden=stdRes.hiddenCnt+actRes.hiddenCnt;
   const bodyHtml=stdRes.html+actRes.html;
   const quickOpts=`<option value="">＋ 新增到其他科目／分類…</option>`
-    +`<optgroup label="讀書科目">${slots().map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</optgroup>`
-    +`<optgroup label="時間安排">${actSlots().map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</optgroup>`;
+    +`<optgroup label="讀書科目">${slotsOf(w).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</optgroup>`
+    +`<optgroup label="時間安排">${actSlotsOf(w).map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</optgroup>`;
+  const customTag=hasCustomCats(w)?' · 自訂':'';
 
   $('#v-todo').innerHTML=`
     <div class="todo-top">
@@ -1739,10 +1759,11 @@ function rTodo(){
       <div class="todo-add-bar">
         <select id="todoQuickAdd" aria-label="快速新增項目到指定科目或分類">${quickOpts}</select>
         ${totalHidden||todoShowEmpty?`<button data-te="${todoShowEmpty?0:1}">${todoShowEmpty?'只看有內容':`顯示空白（+${totalHidden}）`}</button>`:''}
+        <button data-wk-cats title="增刪或改名只屬於本週的科目與時間安排分類">✎ 本週科目${customTag}</button>
       </div>
     </div>
     ${todoFilter!=='study'&&pills?`<div class="sched-sum"><b>本週安排</b>${pills}</div>`:''}
-    ${bodyHtml||`<div class="sub-card" style="text-align:center;padding:24px 16px"><p class="hint" style="margin:0 0 10px">這週還沒有待辦項目，從上方選單挑一個科目就能開始新增。</p><button data-te="1">展開全部科目</button></div>`}`;
+    ${bodyHtml||`<div class="sub-card" style="text-align:center;padding:24px 16px"><p class="hint" style="margin:0 0 10px">這週還沒有待辦項目，可先調整「本週科目」或從上方選單挑一個科目開始新增。</p><div class="sb" style="justify-content:center"><button data-wk-cats>✎ 設定本週科目</button><button data-te="1">展開全部科目</button></div></div>`}`;
 }
 function rDt(){
   const dt=$('#dt');if(!dt)return;
@@ -1772,16 +1793,20 @@ function isConcreteDeliverable(c){
   return t.length>=2&&!/^(去)?圖書館$|^自習$|^讀書$|^複習$/.test(t);
 }
 function rReview(){
-  const wks=allWeeks();
+  const wks=allWeeks(),curDoc=W();
   const targetWks=statsScope==='week'?[week]:(wks.length?wks:[week]);
-  const R=cfg().rows,subjs=cfg().subjects,acts=actList();
-  const mainSubjIds=new Set(subjs.filter(isMainSubj).map(s=>s.id));
+  const R=cfg().rows,bc=baseClasses();
   const rowMap=Object.fromEntries(R.map(r=>[r.id,{n:r.n,z:rowZone(r),ok:0,miss:0,todo:0}]));
   const zoneMap={am:{n:'早（6–7點）',ok:0,miss:0,todo:0},day1:{n:'上午（1–4節）',ok:0,miss:0,todo:0},noon:{n:'午休（n）',ok:0,miss:0,todo:0},day2:{n:'下午（5–9節）',ok:0,miss:0,todo:0},pm:{n:'晚間（18–23點）',ok:0,miss:0,todo:0}};
-  const subjMap=Object.fromEntries(subjs.map(s=>[s.id,{id:s.id,n:s.n,main:mainSubjIds.has(s.id),ok:0,miss:0,todo:0,spec:0}]));
-  const actMap=Object.fromEntries(acts.map(a=>[a.id,{n:a.n,ok:0,miss:0,todo:0}]));
-  const clsMap={},semMainCls={},bc=baseClasses();
-  let totOk=0,totMiss=0,totTodo=0,totMin=0,totAct=0;
+  /* 依科目名稱彙整（跨週支援每週不同自訂科目，且同名科目自動合併） */
+  const subjMap={},actMap={},clsMap={},semMainCls={};
+  const ensureSubj=(n,main)=>subjMap[n]??={n,main:!!main,ok:0,miss:0,todo:0,spec:0};
+  const ensureAct=n=>actMap[n]??={n,ok:0,miss:0,todo:0};
+  if(statsScope==='week'){
+    for(const s of subjectsOf(curDoc))ensureSubj(s.n,isMainSubj(s));
+    for(const a of activitiesOf(curDoc))ensureAct(a.n);
+  }
+  let totOk=0,totMiss=0,totTodo=0,totSpec=0,totMin=0,totAct=0,actOk=0,actMiss=0;
   let mainStdOk=0,mainStdMiss=0,mainStdTodo=0,mainStdSpec=0;
   let clsOk=0,clsMiss=0,clsCover=0,clsBlank=0;
   let mainClsOk=0,mainClsMiss=0,mainClsCover=0,mainClsBlank=0;
@@ -1789,7 +1814,8 @@ function rReview(){
   /* 永遠計算「整學期」四門主科累計翹課節數（用來檢核每科整學期 ≤ 3 節上限） */
   const semWks=wks.length?wks:[week];
   for(const wk of semWks){
-    const cells=(docs[key(wk)]||blank()).cells||{};
+    const d=docs[key(wk)]||blank(),cells=d.cells||{};
+    if(!subjectsOf(d).some(isMainSubj))continue; /* 跳過寒假／自訂週，不計入學期翹課 */
     for(const[bk,bname]of Object.entries(bc)){
       const cn=String(bname||'').split(' · ')[0].trim();
       if(!isMainCourse(cn))continue;
@@ -1805,9 +1831,11 @@ function rReview(){
 
   for(const wk of targetWks){
     const d=docs[key(wk)]||blank(),cells=d.cells||{};
+    const wkSubjById=Object.fromEntries([...cfg().subjects,...subjectsOf(d)].map(s=>[s.id,s]));
+    const wkActById=Object.fromEntries([...actList(),...activitiesOf(d)].map(a=>[a.id,a]));
     totMin+=Object.values(d.log||{}).reduce((a,l)=>a+(+l.min||0),0);
-    /* 上課出席／翹課統計：只針對固定課表的黃色上課時段；若被其他方格覆蓋（讀書／重疊／安排）或標記 ✕ 即算翹課 */
-    for(const[bk,bname]of Object.entries(bc)){
+    /* 上課出席／翹課統計：僅統計含學期主科設定的週次，避免寒假／自訂週排程被誤算成翹課 */
+    if(subjectsOf(d).some(isMainSubj))for(const[bk,bname]of Object.entries(bc)){
       const courseName=String(bname||'未命名課程').split(' · ')[0].trim()||'未命名課程';
       const cm=clsMap[courseName]??={n:courseName,main:isMainCourse(courseName),ok:0,miss:0,cover:0,blank:0};
       const cell=cells[bk];
@@ -1821,14 +1849,16 @@ function rReview(){
       const st=c.d?'ok':c.m?'miss':'todo';
       if(c.o){
         totAct++;
-        const aid=groupIdOf(c.s);
-        if(actMap[aid])actMap[aid][st]++;
+        if(st==='ok')actOk++;else if(st==='miss')actMiss++;
+        const aid=groupIdOf(c.s),aObj=wkActById[aid];
+        if(aObj)ensureAct(aObj.n)[st]++;
         continue;
       }
       if(!c.r)continue;
-      const rid=k.split('_')[0],sid=groupIdOf(c.s),isMain=mainSubjIds.has(sid);
+      const rid=k.split('_')[0],sid=groupIdOf(c.s),sObj=wkSubjById[sid],isMain=isMainSubj(sObj);
       const spec=isConcreteDeliverable(c);
       if(st==='ok')totOk++;else if(st==='miss')totMiss++;else totTodo++;
+      if(spec)totSpec++;
       if(isMain){
         if(st==='ok')mainStdOk++;else if(st==='miss')mainStdMiss++;else mainStdTodo++;
         if(spec)mainStdSpec++;
@@ -1839,212 +1869,260 @@ function rReview(){
         let zk=rm.z==='am'?'am':rm.z==='pm'?'pm':rm.z==='noon'?'noon':(/^[1-4]$/.test(rm.n)||/^p[1-4]$/.test(rid)?'day1':'day2');
         zoneMap[zk][st]++;
       }
-      if(subjMap[sid]){subjMap[sid][st]++;if(spec)subjMap[sid].spec++}
+      if(sObj){const sm=ensureSubj(sObj.n,isMain);sm[st]++;if(spec)sm.spec++}
     }
   }
 
-  /* 核心 KPI 1：四門主科總出席率 ≥ 90%（整學期每科翹課 ≤ 3 節） */
-  const mainAttJudged=mainClsOk+mainClsMiss;
-  const mainAttRate=mainAttJudged?Math.round(mainClsOk/mainAttJudged*100):null;
-  const mainAttPass=mainAttRate!==null&&mainAttRate>=90;
-  const shortCourse=n=>n.replace('材料熱力學一','材熱').replace('結晶繞射概論','結繞').replace('初級日語一','日語').replace('電路學','電路');
-  const semCapEntries=Object.values(semMainCls).sort((a,b)=>b.miss-a.miss);
-  const overCapCourses=semCapEntries.filter(x=>x.miss>3);
-  const nearCapCourses=semCapEntries.filter(x=>x.miss===3);
-  const capPills=semCapEntries.map(x=>{
-    const cls=x.miss>3?'over':x.miss===3?'warn':'ok';
-    return`<span class="cap-pill ${cls}" title="${esc(x.n)} 整學期（${semWks.length} 週）出席 ${x.ok} 節、翹課 ${x.miss} 節（上限 3 節）">${esc(shortCourse(x.n))} 翹 ${x.miss}/3${x.miss>3?' !':''}</span>`;
-  }).join('');
-
-  /* 核心 KPI 2：四門主科自習達成率 ≥ 85%（依進行天數校正進度，避免週一剛開週就誤亮紅燈） */
-  const mainStdTotal=mainStdOk+mainStdMiss+mainStdTodo;
-  const mainStdJudged=mainStdOk+mainStdMiss;
-  const mainStdRate=mainStdJudged?Math.round(mainStdOk/mainStdJudged*100):null;
+  const totStudyAll=totOk+totMiss+totTodo,totJudged=totOk+totMiss;
+  const clsJudged=clsOk+clsMiss,clsRate=clsJudged?Math.round(clsOk/clsJudged*100):null;
   const curMon=monday();
   const isFutureWk=statsScope==='week'&&week>curMon;
   const isOngoingWk=statsScope==='week'&&week===curMon;
   const elapsedDays=isOngoingWk?((new Date().getDay()+6)%7+1):7;
-  const wkSlotTarget=23*targetWks.length;
-  const paceTarget=isOngoingWk?Math.max(1,Math.round(23*elapsedDays/7)):wkSlotTarget;
-  const mainStdPass=mainStdRate!==null&&mainStdRate>=85&&mainStdOk>=(isOngoingWk?paceTarget:wkSlotTarget);
-  const specPct=mainStdTotal?Math.round(mainStdSpec/mainStdTotal*100):0;
-  const avgMainOk=(mainStdOk/targetWks.length).toFixed(1);
+  const slp=evalSleep(week);
+
+  /* 自動判定寒假／自訂模式：當週無四門主科設定，或沒有學期正課而改排自訂進度 */
+  const wkSubjs=subjectsOf(curDoc);
+  const isVacMode=statsScope==='week'&&(!wkSubjs.some(isMainSubj)||(clsJudged===0&&(totStudyAll>0||totAct>0||hasCustomCats(curDoc))));
 
   /* 找出黃金時段與易失守時段 */
   const zArr=Object.values(zoneMap).filter(z=>z.ok+z.miss>=2).map(z=>({...z,pct:Math.round(z.ok/(z.ok+z.miss)*100)}));
   zArr.sort((a,b)=>b.pct-a.pct);
 
-  /* 動態產生當週執行復盤與行動建議 */
-  const slp=evalSleep(week);
-  const findings=[],actions=[];
-  if(mainAttRate!==null){
-    if(mainAttRate>=90)findings.push(`<b>主科出席達標（${mainAttRate}%）</b>：四門主科共出席 ${mainClsOk} 節、翹課 ${mainClsMiss} 節${mainClsCover?`（其中被覆蓋 ${mainClsCover} 節）`:''}。`);
-    else findings.push(`<b>主科出席跌破 90% 紅線（${mainAttRate}%）</b>：四門主科翹了 <b>${mainClsMiss} 節</b>${mainClsCover?`（含被其他行程覆蓋 ${mainClsCover} 節）`:''}，出席失血過多。`);
-  }else{
-    findings.push(`<b>主科出席尚未紀錄</b>：目前範圍內尚未有四門主科固定課表出席資料。`);
-  }
-  if(overCapCourses.length){
-    findings.push(`<b>整學期翹課超標警戒</b>：${overCapCourses.map(x=>`${shortCourse(x.n)}（已翹 ${x.miss}/3 節）`).join('、')} 已超過每科 3 節上限。`);
-    actions.push(`<b>主科課堂零容忍</b>：${overCapCourses.map(x=>shortCourse(x.n)).join('、')} 額度已爆，下週起禁止用自習或補眠覆蓋黃色正課格。`);
-  }else if(nearCapCourses.length){
-    findings.push(`<b>翹課額度告急</b>：${nearCapCourses.map(x=>`${shortCourse(x.n)}（${x.miss}/3 節）`).join('、')} 已用滿 3 節扣打，再翹就超標。`);
-    actions.push(`<b>守住最後防線</b>：${nearCapCourses.map(x=>shortCourse(x.n)).join('、')} 不可再缺席任何一節正課。`);
-  }
+  let kpiCardsHtml='',verdictCls='',verdictTxt='',findings=[],actions=[],topMetaHtml='';
 
-  const slotGap=(isOngoingWk?paceTarget:wkSlotTarget)-mainStdOk;
-  const mainSubjList=Object.values(subjMap).filter(s=>s.main).map(s=>{
-    const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
-    return{...s,tot,jd,pct:jd?Math.round(s.ok/jd*100):null};
-  });
-  const weakestSubj=[...mainSubjList].sort((a,b)=>(a.pct??-1)-(b.pct??-1)||a.ok-b.ok)[0];
-  if(mainStdTotal){
-    const rateTxt=mainStdRate!==null?`${mainStdRate}%`:'尚無判定';
-    const refLbl=isOngoingWk?`截至週${DN[elapsedDays-1]} 應達約 ${paceTarget} 格`:`週目標 ${wkSlotTarget} 格`;
-    const gapTxt=isFutureWk?'尚未開始執行':slotGap>0?`距進度還差 <b>${slotGap} 格</b>`:`進度達標（+${-slotGap} 格）`;
-    findings.push(`<b>四門主科自習 ${rateTxt}（實拿 ${mainStdOk} 格 · ${refLbl}）</b>：已判定 ${mainStdJudged} 格、沒照 ${mainStdMiss} 格、待驗收 ${mainStdTodo} 格，${gapTxt}。`);
-    if(weakestSubj&&weakestSubj.jd>0&&weakestSubj.pct<85){
-      actions.push(`<b>優先補救「${esc(weakestSubj.n)}」</b>：目前實拿 ${weakestSubj.ok} 格（達成率 ${weakestSubj.pct}%），優先把該科排進黃金時段。`);
+  if(isVacMode){
+    /* ---------- 寒假／自訂週復盤模式 ---------- */
+    const totRate=totJudged?Math.round(totOk/totJudged*100):null;
+    const allSpecPct=totStudyAll?Math.round(totSpec/totStudyAll*100):0;
+    const stdPass=totRate!==null&&totRate>=85;
+    const allExecOk=totOk+actOk,allExecJudged=totJudged+actOk+actMiss;
+    const allExecRate=allExecJudged?Math.round(allExecOk/allExecJudged*100):null;
+    const slpOkRate=slp.recorded?Math.round(slp.okCnt/slp.recorded*100):null;
+    const kpi2UseSlp=allExecRate===null&&slpOkRate!==null;
+    const kpi2Val=kpi2UseSlp?slpOkRate:allExecRate;
+    const kpi2Pass=kpi2Val!==null&&kpi2Val>=80&&slp.status!=='red';
+
+    const subjList=Object.values(subjMap).filter(s=>s.ok+s.miss+s.todo>0).map(s=>{
+      const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
+      return{...s,tot,jd,pct:jd?Math.round(s.ok/jd*100):null};
+    });
+    const weakSubj=[...subjList].filter(s=>s.jd>0).sort((a,b)=>a.pct-b.pct||a.ok-b.ok)[0];
+
+    if(totStudyAll){
+      findings.push(`<b>本週自訂讀書達成率 ${totRate===null?'尚無判定':totRate+'%'}</b>：實拿 <b>${totOk}</b> / 已排 ${totStudyAll} 格（沒照 ${totMiss} 格、待驗收 ${totTodo} 格），共記錄 ${totMin} 分鐘（${(totMin/60).toFixed(1)}h）。`);
+      if(weakSubj&&weakSubj.pct<85)actions.push(`<b>優先補強「${esc(weakSubj.n)}」</b>：目前達成率 ${weakSubj.pct}%（✓${weakSubj.ok}/✕${weakSubj.miss}），下週把這科放進高效率時段。`);
+    }else if(!isFutureWk){
+      findings.push(`<b>本週尚未排入自習格</b>：可按右上角「✎ 編輯本週科目」設定本週寒假目標（如英文、專案、閱讀），再到時間表排格。`);
+      actions.push(`<b>設定本週 2–4 個寒假主軸</b>：每天先排 2–4 格高專注自習並填寫具體驗收目標。`);
     }
-  }else if(!isFutureWk){
-    findings.push(`<b>四門主科尚未排定自習格</b>：建議每週規劃 27 格主科自習，實拿至少 23 格。`);
-    actions.push(`<b>先排滿 27 格主科骨架</b>：將材、電、結、日優先排入高效時段，並寫明每格驗收題號。`);
-  }
-
-  const unspecCnt=mainStdTotal-mainStdSpec;
-  if(mainStdTotal>0&&specPct<85){
-    findings.push(`<b>題目驗收具體度偏低（${specPct}%）</b>：仍有 <b>${unspecCnt} 格</b>主科自習沒寫具體章節／題號。`);
-    actions.push(`<b>落實「題目驗收制」</b>：點空白備註格用快捷模板補上「Ch. 習題 #1–4」，沒算完誠實打紅叉 ✕。`);
-  }else if(mainStdTotal>0){
-    findings.push(`<b>題目驗收執行佳（${specPct}%）</b>：絕大多數主科自習都有明確章節或題目產出目標。`);
-  }
-
-  if(zArr.length>=2){
-    const bestZ=zArr[0],worstZ=zArr[zArr.length-1];
-    findings.push(`<b>時段效率落差</b>：黃金時段 <b>${bestZ.n}</b>（${bestZ.pct}%）vs 最常失守 <b>${worstZ.n}</b>（${worstZ.pct}%）。`);
-    if(worstZ.pct<65){
-      actions.push(`<b>止血易失守時段</b>：減少在 <b>${worstZ.n}</b> 排硬核計算，改移至 <b>${bestZ.n}</b> 提升實拿格數。`);
+    if(totStudyAll>0&&allSpecPct<85){
+      findings.push(`<b>題目／產出驗收具體度 ${allSpecPct}%</b>：還有 <b>${totStudyAll-totSpec} 格</b>沒寫具體章節或完成指標。`);
+      actions.push(`<b>把空白格補上具體產出</b>：點格子填入具體進度（如「單字 1 回」、「專案功能 A」），沒完成誠實打紅叉 ✕。`);
+    }else if(totStudyAll>0){
+      findings.push(`<b>驗收目標明確（${allSpecPct}%）</b>：絕大多數自習格都有具體產出指標。`);
     }
-  }
-
-  if(statsScope==='week'){
+    if(totAct>0){
+      findings.push(`<b>非讀書時間安排共 ${totAct} 格</b>：已完成 ${actOk} 格、未照原計畫 ${actMiss} 格。`);
+    }
+    if(zArr.length>=2){
+      findings.push(`<b>時段效率落差</b>：黃金時段 <b>${zArr[0].n}</b>（${zArr[0].pct}%）vs 易失守 <b>${zArr[zArr.length-1].n}</b>（${zArr[zArr.length-1].pct}%）。`);
+      if(zArr[zArr.length-1].pct<65)actions.push(`<b>避開易失守時段</b>：減少在 <b>${zArr[zArr.length-1].n}</b> 排需要專注的任務，移到 <b>${zArr[0].n}</b>。`);
+    }
     if(slp.status==='red'){
-      findings.push(`<b>睡眠紅燈已亮（連 ${slp.maxStreak} 天 &gt;01:00）</b>：${slp.streakDays} 連續晚睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
-      actions.unshift(`<b>今晚 00:30 強制關燈斷電</b>：連續晚睡已觸發紅燈，把 23:00 後進度果斷止損，先救回隔天出席率。`);
+      findings.push(`<b>寒假作息紅燈（連 ${slp.maxStreak} 天 &gt;01:00）</b>：${slp.streakDays} 連續晚睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
+      actions.unshift(`<b>今晚 00:30 強制關燈</b>：假期最容易作息失控，先救回 00:30 關燈線再談白天的讀書進度。`);
     }else if(slp.status==='amber'){
-      findings.push(`<b>睡眠逼近紅燈線</b>：本週已有 ${slp.lateCnt?`${slp.lateCnt} 天過 01:00`:`${slp.warnCnt} 天 ~01:00`} 才睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
-      actions.push(`<b>守住 00:30 關燈線</b>：避免連兩天晚睡觸發崩盤連鎖反應。`);
+      findings.push(`<b>作息接近紅燈線</b>：本週已有 ${slp.lateCnt?`${slp.lateCnt} 天過 01:00`:`${slp.warnCnt} 天 ~01:00`} 才睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
+      actions.push(`<b>守住 00:30 關燈線</b>：避免連兩天晚睡拖垮隔天精神。`);
+    }else if(slp.recorded>0){
+      findings.push(`<b>作息穩定</b>：本週已記 ${slp.recorded} 天睡眠，00:30 前關燈 ${slp.okCnt} 天${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
     }
-  }
-  if(!actions.length){
-    actions.push(`<b>雙核心 KPI 穩定推進</b>：維持 00:30 關燈節奏與題目驗收標準，把剩餘格數集中火力攻克近期死線。`);
-  }
+    if(!actions.length)actions.push(`<b>節奏良好</b>：維持每日 00:30 關燈與具體產出驗收，穩步推進本週自訂目標即可。`);
 
-  /* 修正紅色警報條件：未來週／本週剛開跑未判定不誤報紅燈，依已過天數進度判定 */
-  let verdictCls='',verdictTxt='';
-  const redAtt=mainAttJudged>=2&&mainAttRate<80;
-  const redStdRate=mainStdJudged>=3&&mainStdRate<70;
-  const redPace=isOngoingWk?(elapsedDays>=5&&paceTarget-mainStdOk>=6):(!isFutureWk&&(mainStdJudged>0||mainClsMiss>0)&&(wkSlotTarget-mainStdOk>=8));
+    const redStd=totJudged>=3&&totRate<70;
+    if(isFutureWk){
+      verdictTxt=`❄️ 寒假／自訂排程預覽（${rng(week)}）：已設定 ${wkSubjs.length} 個科目並排定 ${totStudyAll} 格自習、${totAct} 格時間安排。`;
+    }else if(slp.status==='red'){
+      verdictCls='v-red';
+      verdictTxt=`🚨 作息紅燈已連續 ${slp.maxStreak} 天亮起（本週自習 ${totRate===null?'尚未判定':totRate+'%'}）— 假期先守住今晚 00:30 關燈，別讓隔天整天崩盤！`;
+    }else if(isOngoingWk&&totJudged===0){
+      verdictTxt=`❄️ 寒假／自訂週進行中（第 ${elapsedDays}/7 天）：本週共排 ${totStudyAll} 格自習與 ${totAct} 格行程，開始逐格驗收打勾即可。`;
+    }else if(stdPass&&slp.status!=='red'){
+      verdictCls='v-ok';
+      verdictTxt=`✅ 本週自訂讀書達成率 ${totRate}%（實拿 ${totOk} 格、${(totMin/60).toFixed(1)} 小時）— 自主節奏非常穩！`;
+    }else if(redStd){
+      verdictCls='v-red';
+      verdictTxt=`⚠️ 本週自訂讀書達成率偏低（${totRate}%，✓${totOk}/✕${totMiss}）— 建議先縮減過度樂觀的排程，優先執行右側止血建議。`;
+    }else{
+      verdictTxt=`❄️ 寒假／自訂週推進中：自習達成率 ${totRate===null?'–':totRate+'%'}（實拿 ${totOk}/${totStudyAll} 格，${(totMin/60).toFixed(1)}h）— 持續依具體目標驗收即可。`;
+    }
 
-  if(isFutureWk){
-    verdictTxt=`📅 尚未進入本週（${rng(week)} 排程預覽）：已排四門主科自習 ${mainStdTotal} 格、課堂 ${mainAttJudged} 節，開週後再逐格驗收。`;
-  }else if(statsScope==='week'&&slp.status==='red'){
-    verdictCls='v-red';
-    verdictTxt=`🚨 睡眠紅燈已連續 ${slp.maxStreak} 天亮起，加上主科自習 ${mainStdRate===null?'尚未判定':mainStdRate+'%（'+mainStdOk+' 格）'}、出席 ${mainAttRate===null?'未計':mainAttRate+'%'} — 今晚 00:30 關燈止損是第一優先！`;
-  }else if(isOngoingWk&&mainStdJudged===0&&!redAtt){
-    verdictTxt=`📅 本週進行中（第 ${elapsedDays}/7 天，截至今日應達約 ${paceTarget} 格）：主科出席 ${mainAttRate===null?'尚未計入':mainAttRate+'%'}，已排 ${mainStdTotal} 格主科自習，開始逐格驗收即可。`;
-  }else if(mainAttPass&&mainStdPass){
-    verdictCls='v-ok';
-    verdictTxt=`✅ 雙核心 KPI 達標！四門主科出席 ${mainAttRate}%（≥90%）、自習 ${mainStdRate}% 且實拿 ${mainStdOk} 格 — 維持題目驗收與作息節奏即可穩穩過關。`;
-  }else if(redAtt||redStdRate||redPace){
-    verdictCls='v-red';
-    verdictTxt=`⚠️ 執行拉警報：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格）— 請優先執行右側前兩項止血建議。`;
-  }else{
-    verdictTxt=`📊 持續推進中：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格）— 穩步補齊缺口並落實題目驗收即可達標。`;
-  }
+    const c1Col=totRate===null?'var(--mute)':totRate>=85?'var(--ok-ink)':totRate>=70?'var(--warn-ink)':'var(--miss-ink)';
+    const c1Bar=totRate===null?'var(--rule)':totRate>=85?'var(--green)':totRate>=70?'var(--cls-bar)':'var(--red)';
+    const c2Col=kpi2Val===null?'var(--mute)':kpi2Pass?'var(--ok-ink)':kpi2Val>=65?'var(--warn-ink)':'var(--miss-ink)';
+    const c2Bar=kpi2Val===null?'var(--rule)':kpi2Pass?'var(--green)':kpi2Val>=65?'var(--cls-bar)':'var(--red)';
+    const slpPill=slp.status==='red'?`<span class="cap-pill over">🚨 連 ${slp.maxStreak} 天 &gt;01:00</span>`
+      :slp.status==='amber'?`<span class="cap-pill warn">⚠️ 睡眠黃燈</span>`
+      :slp.recorded?`<span class="cap-pill ok">🌙 00:30前 ${slp.okCnt}/${slp.recorded} 天</span>`
+      :'<span class="cap-pill">睡眠未記</span>';
 
-  /* 7 日睡眠紅燈條（收在「每日紀錄與整週睡眠」折疊區內） */
-  const boLbl={ok:'≤00:30',warn:'~01:00',late:'>01:00','':'未記'};
-  const sleepStrip=`<div class="slp-strip" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:12px">${slp.days.map(x=>`<div class="slp-day ${x.bo}"><b>週${DN[x.i]}</b><span>${boLbl[x.bo]}</span><small>${x.wu?'起 '+x.wu:'–'}</small></div>`).join('')}</div>`;
-
-  /* 時段熱圖與分區條（放大並呈現更詳細的照進度 / 沒照 / 待辦數據） */
-  const zoneBars=Object.values(zoneMap).map(z=>{
-    const tot=z.ok+z.miss+z.todo;
-    const jd=z.ok+z.miss,pct=jd?Math.round(z.ok/jd*100)+'%':'–';
-    const wOk=tot?z.ok/tot*100:0,wMs=tot?z.miss/tot*100:0,wTd=tot?z.todo/tot*100:0;
-    const lbl=z.n.replace('（',' ').replace('）','');
-    return`<div class="bar-row-s zone-row"><span style="font-weight:600;color:var(--ink-2)">${lbl}</span><div class="bar-track" title="${z.n}：照進度 ${z.ok} 格 / 沒照 ${z.miss} 格 / 待辦 ${z.todo} 格"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div><span class="bar-val">${pct} · ✓${z.ok}/✕${z.miss}</span></div>`;
-  }).join('');
-
-  const hmCells=R.map(r=>{
-    const m=rowMap[r.id],tot=m.ok+m.miss+m.todo,jd=m.ok+m.miss,pct=jd?Math.round(m.ok/jd*100):null;
-    const bg=pct===null?'var(--soft)':pct>=75?'var(--ok-bg)':pct>=45?'var(--warn-bg)':'var(--miss-bg)';
-    const bd=pct===null?'var(--rule)':pct>=75?'var(--ok-bd)':pct>=45?'var(--warn-bd)':'var(--miss-bd)';
-    const col=pct===null?'var(--mute)':pct>=75?'var(--ok-ink)':pct>=45?'var(--warn-ink)':'var(--miss-ink)';
-    const wOk=tot?m.ok/tot*100:0,wMs=tot?m.miss/tot*100:0,wTd=tot?m.todo/tot*100:0;
-    const cntTxt=tot?(jd?`✓${m.ok} ✕${m.miss}`:`待 ${m.todo}`):'無排程';
-    const lbl=/點/.test(r.n)?r.n:r.n==='n'?'午休 n':'第 '+r.n+' 節';
-    return`<div class="hm-cell" style="background:${bg};border-color:${bd}" title="${esc(lbl)}：照進度 ${m.ok} 格、沒照進度 ${m.miss} 格、待辦 ${m.todo} 格"><b>${esc(lbl)}</b><span class="hm-pct" style="color:${col}">${pct===null?'–':pct+'%'}</span><span class="hm-cnt">${cntTxt}</span><div class="hm-bar"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div></div>`;
-  }).join('');
-
-  /* 各科投入排行 */
-  const subjRows=Object.values(subjMap).sort((a,b)=>(b.ok+b.miss+b.todo)-(a.ok+a.miss+a.todo));
-  const maxSubj=Math.max(1,...subjRows.map(s=>s.ok+s.miss+s.todo));
-  const subjBars=subjRows.map(s=>{
-    const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
-    const pct=jd?Math.round(s.ok/jd*100)+'%':'–';
-    return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}（已填題目驗收 ${s.spec}/${tot}）"><i class="bar-ok" style="width:${s.ok/maxSubj*100}%"></i><i class="bar-miss" style="width:${s.miss/maxSubj*100}%"></i><i class="bar-todo" style="width:${s.todo/maxSubj*100}%"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
-  }).join('');
-
-  const actRows=Object.values(actMap).sort((a,b)=>(b.ok+b.miss+b.todo)-(a.ok+a.miss+a.todo));
-  const maxAct=Math.max(1,...actRows.map(s=>s.ok+s.miss+s.todo));
-  const actBars=actRows.map(s=>{
-    const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss,pct=jd?Math.round(s.ok/jd*100)+'%':'–';
-    return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}"><i class="bar-ok" style="width:${s.ok/maxAct*100}%"></i><i class="bar-miss" style="width:${s.miss/maxAct*100}%"></i><i class="bar-todo" style="width:${s.todo/maxAct*100}%;background:var(--free-bar)"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
-  }).join('');
-
-  /* 上課出席與翹課統計（純黃色未標✕＝出席；被覆蓋或標✕＝翹課） */
-  const clsJudged=clsOk+clsMiss,clsRate=clsJudged?Math.round(clsOk/clsJudged*100):null;
-  const clsRows=Object.values(clsMap).sort((a,b)=>b.miss-a.miss||(b.ok+b.miss)-(a.ok+a.miss));
-  const maxCls=Math.max(1,...clsRows.map(x=>x.ok+x.miss+x.blank));
-  const clsBars=clsRows.map(x=>{
-    const jd=x.ok+x.miss,pct=jd?Math.round(x.ok/jd*100)+'%':'–';
-    const valTxt=`出席 ${x.ok}/翹 ${x.miss} · ${pct}`;
-    const tip=`${x.n}：有上課 ${x.ok} 節、翹課 ${x.miss} 節（其中被其他行程覆蓋 ${x.cover} 節）${x.blank?`、清空 ${x.blank} 節`:''}`;
-    return`<div class="att-row"><span class="att-name" title="${esc(x.n)}">${x.main?'★ ':''}${esc(x.n)}</span><div class="bar-track" title="${esc(tip)}"><i class="bar-ok" style="width:${x.ok/maxCls*100}%"></i><i class="bar-miss" style="width:${x.miss/maxCls*100}%"></i><i class="bar-cls" style="width:${x.blank/maxCls*100}%"></i></div><span class="bar-val">${valTxt}</span></div>`;
-  }).join('');
-
-  /* 跨週趨勢圖（按時間由舊到新，點擊直接跳轉該週） */
-  const trendWks=[...wks].reverse();
-  const trendData=trendWks.map(wk=>{const q=studyStatsOf(docs[key(wk)]);return{wk,...q,todo:Math.max(0,q.total-q.done-q.miss)}});
-  const maxWk=Math.max(10,...trendData.map(x=>x.total));
-  const trendCols=trendData.map(x=>{
-    const hTot=Math.max(8,Math.round(x.total/maxWk*92));
-    const hOk=x.total?Math.round(x.done/x.total*hTot):0;
-    const hMs=x.total?Math.round(x.miss/x.total*hTot):0;
-    const hTd=Math.max(0,hTot-hOk-hMs);
-    const jd=x.done+x.miss,pct=jd?Math.round(x.done/jd*100)+'%':'–';
-    return`<button class="tr-col ${x.wk===week?'cur':''}" data-jump="${x.wk}" title="${rng(x.wk)}：讀書 ${x.done}/${x.total}（沒照 ${x.miss}）點擊前往"><span class="pct">${pct}</span><div class="tr-stack" style="height:${hTot}px"><i class="bar-ok" style="height:${hOk}px;width:100%"></i><i class="bar-miss" style="height:${hMs}px;width:100%"></i><i class="bar-todo" style="height:${hTd}px;width:100%"></i></div><small>${md(addD(x.wk,0))}</small></button>`;
-  }).join('');
-
-  const kpi1Color=mainAttRate===null?'var(--mute)':mainAttRate>=90?'var(--ok-ink)':mainAttRate>=80?'var(--warn-ink)':'var(--miss-ink)';
-  const kpi1Bar=mainAttRate===null?'var(--rule)':mainAttRate>=90?'var(--green)':mainAttRate>=80?'var(--cls-bar)':'var(--red)';
-  const kpi2Color=mainStdRate===null?'var(--mute)':mainStdPass?'var(--ok-ink)':mainStdRate>=70?'var(--warn-ink)':'var(--miss-ink)';
-  const kpi2Bar=mainStdRate===null?'var(--rule)':mainStdPass?'var(--green)':mainStdRate>=70?'var(--cls-bar)':'var(--red)';
-  const kpi2TagCls=mainStdRate===null?'':mainStdPass?'pass':(isOngoingWk&&mainStdRate>=85)?'pass':'fail';
-  const kpi2TagTxt=mainStdRate===null?(isOngoingWk?'進行中':'尚未判定'):mainStdPass?'✓ 達標':mainStdRate>=85?'格數追趕中':'✕ 未達標';
-  const totStudyAll=totOk+totMiss+totTodo;
-  const hasStudyFold=totStudyAll>0;
-  const hasAttFold=clsJudged>0||totAct>0;
-
-  $('#v-review').innerHTML=`
-    <div class="st-top">
-      <div class="st-seg">
-        <button data-ss="week" aria-pressed="${statsScope==='week'}">本週（${rng(week)}）</button>
-        <button data-ss="all" aria-pressed="${statsScope==='all'}">全部已記錄（${wks.length} 週）</button>
+    topMetaHtml=`<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap"><span class="cap-pill" style="background:var(--std-bg);border-color:color-mix(in srgb,var(--std-bar) 35%,transparent);color:var(--std-ink)">❄️ 寒假／自訂模式</span><button data-wk-cats style="min-height:26px;padding:0 9px;font-size:11.5px">✎ 編輯本週科目</button></span>`;
+    kpiCardsHtml=`
+      <div class="ckpi">
+        <div class="ckpi-hd">
+          <small>核心 KPI 1 · 本週自訂讀書達成率（目標 ≥ 85%）</small>
+          <span class="ckpi-tag ${totRate===null?'':stdPass?'pass':'fail'}">${totRate===null?(isOngoingWk?'進行中':'尚未判定'):stdPass?'✓ 達標':'✕ 未達標'}</span>
+        </div>
+        <div class="ckpi-num">
+          <strong style="color:${c1Col}">${totRate===null?'–':totRate+'%'}</strong>
+          <span>實拿 ${totOk} / 已排 ${totStudyAll} 格${totMiss?` · 沒照 ${totMiss} 格`:''}</span>
+        </div>
+        <div class="ckpi-bar" style="margin-top:8px">
+          <div class="ckpi-fill" style="width:${totRate||0}%;background:${c1Bar}"></div>
+          <span class="ckpi-mark" style="left:85%" data-lbl="85%"></span>
+        </div>
+        <div class="ckpi-caps">
+          <span class="cap-pill ${totOk>0&&totMiss===0?'ok':totStudyAll?'warn':''}">實拿 ${totOk}/${totStudyAll} 格</span>
+          ${totStudyAll?`<span class="cap-pill ${allSpecPct>=85?'ok':allSpecPct>=50?'warn':'over'}">驗收填寫 ${allSpecPct}%</span>`:''}
+          <span class="cap-pill">總時長 ${totMin} 分（${(totMin/60).toFixed(1)}h）</span>
+        </div>
       </div>
-      <span class="hint" style="margin:0">四門主科（材／電／結／日）核心指標</span>
-    </div>
-    <div class="core-kpi-grid">
+      <div class="ckpi">
+        <div class="ckpi-hd">
+          <small>核心 KPI 2 · ${kpi2UseSlp?'作息 00:30 關燈達標率':'整體行程執行率（讀書＋安排）'}（目標 ≥ 80%）</small>
+          <span class="ckpi-tag ${kpi2Val===null?'':kpi2Pass?'pass':'fail'}">${kpi2Val===null?'進行中':kpi2Pass?'✓ 達標':'✕ 未達標'}</span>
+        </div>
+        <div class="ckpi-num">
+          <strong style="color:${c2Col}">${kpi2Val===null?'–':kpi2Val+'%'}</strong>
+          <span>${kpi2UseSlp?`00:30 前關燈 ${slp.okCnt}/${slp.recorded} 天${slp.avgWake?` · 平均起床 ${slp.avgWake}`:''}`:`總完成 ${allExecOk} / 已判定 ${allExecJudged} 格${totAct?`（含安排 ${actOk}/${totAct}）`:''}`}</span>
+        </div>
+        <div class="ckpi-bar" style="margin-top:8px">
+          <div class="ckpi-fill" style="width:${kpi2Val||0}%;background:${c2Bar}"></div>
+          <span class="ckpi-mark" style="left:80%" data-lbl="80%"></span>
+        </div>
+        <div class="ckpi-caps">
+          ${slpPill}
+          ${totAct?`<span class="cap-pill">時間安排 ${totAct} 格</span>`:''}
+          <span class="cap-pill">本週 ${wkSubjs.length} 個讀書科目</span>
+        </div>
+      </div>`;
+  }else{
+    /* ---------- 學期四主科模式（本週或全部已記錄） ---------- */
+    const mainAttJudged=mainClsOk+mainClsMiss;
+    const mainAttRate=mainAttJudged?Math.round(mainClsOk/mainAttJudged*100):null;
+    const mainAttPass=mainAttRate!==null&&mainAttRate>=90;
+    const shortCourse=n=>n.replace('材料熱力學一','材熱').replace('結晶繞射概論','結繞').replace('初級日語一','日語').replace('電路學','電路');
+    const semCapEntries=Object.values(semMainCls).sort((a,b)=>b.miss-a.miss);
+    const overCapCourses=semCapEntries.filter(x=>x.miss>3);
+    const nearCapCourses=semCapEntries.filter(x=>x.miss===3);
+    const capPills=semCapEntries.map(x=>{
+      const cls=x.miss>3?'over':x.miss===3?'warn':'ok';
+      return`<span class="cap-pill ${cls}" title="${esc(x.n)} 整學期出席 ${x.ok} 節、翹課 ${x.miss} 節（上限 3 節）">${esc(shortCourse(x.n))} 翹 ${x.miss}/3${x.miss>3?' !':''}</span>`;
+    }).join('');
+
+    const mainStdTotal=mainStdOk+mainStdMiss+mainStdTodo;
+    const mainStdJudged=mainStdOk+mainStdMiss;
+    const mainStdRate=mainStdJudged?Math.round(mainStdOk/mainStdJudged*100):null;
+    const semTargetWksCnt=Math.max(1,targetWks.filter(wk=>subjectsOf(docs[key(wk)]||blank()).some(isMainSubj)).length);
+    const wkSlotTarget=23*semTargetWksCnt;
+    const paceTarget=isOngoingWk?Math.max(1,Math.round(23*elapsedDays/7)):wkSlotTarget;
+    const mainStdPass=mainStdRate!==null&&mainStdRate>=85&&mainStdOk>=(isOngoingWk?paceTarget:wkSlotTarget);
+    const specPct=mainStdTotal?Math.round(mainStdSpec/mainStdTotal*100):0;
+    const avgMainOk=(mainStdOk/semTargetWksCnt).toFixed(1);
+
+    if(mainAttRate!==null){
+      if(mainAttRate>=90)findings.push(`<b>主科出席達標（${mainAttRate}%）</b>：四門主科共出席 ${mainClsOk} 節、翹課 ${mainClsMiss} 節${mainClsCover?`（其中被覆蓋 ${mainClsCover} 節）`:''}。`);
+      else findings.push(`<b>主科出席跌破 90% 紅線（${mainAttRate}%）</b>：四門主科翹了 <b>${mainClsMiss} 節</b>${mainClsCover?`（含被其他行程覆蓋 ${mainClsCover} 節）`:''}，出席失血過多。`);
+    }else{
+      findings.push(`<b>主科出席尚未紀錄</b>：目前範圍內尚未有四門主科固定課表出席資料。`);
+    }
+    if(overCapCourses.length){
+      findings.push(`<b>整學期翹課超標警戒</b>：${overCapCourses.map(x=>`${shortCourse(x.n)}（已翹 ${x.miss}/3 節）`).join('、')} 已超過每科 3 節上限。`);
+      actions.push(`<b>主科課堂零容忍</b>：${overCapCourses.map(x=>shortCourse(x.n)).join('、')} 額度已爆，下週起禁止用自習或補眠覆蓋黃色正課格。`);
+    }else if(nearCapCourses.length){
+      findings.push(`<b>翹課額度告急</b>：${nearCapCourses.map(x=>`${shortCourse(x.n)}（${x.miss}/3 節）`).join('、')} 已用滿 3 節扣打，再翹就超標。`);
+      actions.push(`<b>守住最後防線</b>：${nearCapCourses.map(x=>shortCourse(x.n)).join('、')} 不可再缺席任何一節正課。`);
+    }
+
+    const slotGap=(isOngoingWk?paceTarget:wkSlotTarget)-mainStdOk;
+    const mainSubjList=Object.values(subjMap).filter(s=>s.main).map(s=>{
+      const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
+      return{...s,tot,jd,pct:jd?Math.round(s.ok/jd*100):null};
+    });
+    const weakestSubj=[...mainSubjList].sort((a,b)=>(a.pct??-1)-(b.pct??-1)||a.ok-b.ok)[0];
+    if(mainStdTotal){
+      const rateTxt=mainStdRate!==null?`${mainStdRate}%`:'尚無判定';
+      const refLbl=isOngoingWk?`截至週${DN[elapsedDays-1]} 應達約 ${paceTarget} 格`:`週目標 ${wkSlotTarget} 格`;
+      const gapTxt=isFutureWk?'尚未開始執行':slotGap>0?`距進度還差 <b>${slotGap} 格</b>`:`進度達標（+${-slotGap} 格）`;
+      findings.push(`<b>四門主科自習 ${rateTxt}（實拿 ${mainStdOk} 格 · ${refLbl}）</b>：已判定 ${mainStdJudged} 格、沒照 ${mainStdMiss} 格、待驗收 ${mainStdTodo} 格，${gapTxt}。`);
+      if(weakestSubj&&weakestSubj.jd>0&&weakestSubj.pct<85){
+        actions.push(`<b>優先補救「${esc(weakestSubj.n)}」</b>：目前實拿 ${weakestSubj.ok} 格（達成率 ${weakestSubj.pct}%），優先把該科排進黃金時段。`);
+      }
+    }else if(!isFutureWk){
+      findings.push(`<b>四門主科尚未排定自習格</b>：建議每週規劃 27 格主科自習，實拿至少 23 格。`);
+      actions.push(`<b>先排滿 27 格主科骨架</b>：將材、電、結、日優先排入高效時段，並寫明每格驗收題號。`);
+    }
+
+    const unspecCnt=mainStdTotal-mainStdSpec;
+    if(mainStdTotal>0&&specPct<85){
+      findings.push(`<b>題目驗收具體度偏低（${specPct}%）</b>：仍有 <b>${unspecCnt} 格</b>主科自習沒寫具體章節／題號。`);
+      actions.push(`<b>落實「題目驗收制」</b>：點空白備註格用快捷模板補上「Ch. 習題 #1–4」，沒算完誠實打紅叉 ✕。`);
+    }else if(mainStdTotal>0){
+      findings.push(`<b>題目驗收執行佳（${specPct}%）</b>：絕大多數主科自習都有明確章節或題目產出目標。`);
+    }
+
+    if(zArr.length>=2){
+      const bestZ=zArr[0],worstZ=zArr[zArr.length-1];
+      findings.push(`<b>時段效率落差</b>：黃金時段 <b>${bestZ.n}</b>（${bestZ.pct}%）vs 最常失守 <b>${worstZ.n}</b>（${worstZ.pct}%）。`);
+      if(worstZ.pct<65){
+        actions.push(`<b>止血易失守時段</b>：減少在 <b>${worstZ.n}</b> 排硬核計算，改移至 <b>${bestZ.n}</b> 提升實拿格數。`);
+      }
+    }
+
+    if(statsScope==='week'){
+      if(slp.status==='red'){
+        findings.push(`<b>睡眠紅燈已亮（連 ${slp.maxStreak} 天 &gt;01:00）</b>：${slp.streakDays} 連續晚睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
+        actions.unshift(`<b>今晚 00:30 強制關燈斷電</b>：連續晚睡已觸發紅燈，把 23:00 後進度果斷止損，先救回隔天出席率。`);
+      }else if(slp.status==='amber'){
+        findings.push(`<b>睡眠逼近紅燈線</b>：本週已有 ${slp.lateCnt?`${slp.lateCnt} 天過 01:00`:`${slp.warnCnt} 天 ~01:00`} 才睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
+        actions.push(`<b>守住 00:30 關燈線</b>：避免連兩天晚睡觸發崩盤連鎖反應。`);
+      }
+    }
+    if(!actions.length){
+      actions.push(`<b>雙核心 KPI 穩定推進</b>：維持 00:30 關燈節奏與題目驗收標準，把剩餘格數集中火力攻克近期死線。`);
+    }
+
+    const redAtt=mainAttJudged>=2&&mainAttRate<80;
+    const redStdRate=mainStdJudged>=3&&mainStdRate<70;
+    const redPace=isOngoingWk?(elapsedDays>=5&&paceTarget-mainStdOk>=6):(!isFutureWk&&(mainStdJudged>0||mainClsMiss>0)&&(wkSlotTarget-mainStdOk>=8));
+
+    if(isFutureWk){
+      verdictTxt=`📅 尚未進入本週（${rng(week)} 排程預覽）：已排四門主科自習 ${mainStdTotal} 格、課堂 ${mainAttJudged} 節，開週後再逐格驗收。`;
+    }else if(statsScope==='week'&&slp.status==='red'){
+      verdictCls='v-red';
+      verdictTxt=`🚨 睡眠紅燈已連續 ${slp.maxStreak} 天亮起，加上主科自習 ${mainStdRate===null?'尚未判定':mainStdRate+'%（'+mainStdOk+' 格）'}、出席 ${mainAttRate===null?'未計':mainAttRate+'%'} — 今晚 00:30 關燈止損是第一優先！`;
+    }else if(isOngoingWk&&mainStdJudged===0&&!redAtt){
+      verdictTxt=`📅 本週進行中（第 ${elapsedDays}/7 天，截至今日應達約 ${paceTarget} 格）：主科出席 ${mainAttRate===null?'尚未計入':mainAttRate+'%'}，已排 ${mainStdTotal} 格主科自習，開始逐格驗收即可。`;
+    }else if(mainAttPass&&mainStdPass){
+      verdictCls='v-ok';
+      verdictTxt=`✅ 雙核心 KPI 達標！四門主科出席 ${mainAttRate}%（≥90%）、自習 ${mainStdRate}% 且實拿 ${mainStdOk} 格 — 維持題目驗收與作息節奏即可穩穩過關。`;
+    }else if(redAtt||redStdRate||redPace){
+      verdictCls='v-red';
+      verdictTxt=`⚠️ 執行拉警報：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格）— 請優先執行右側前兩項止血建議。`;
+    }else{
+      verdictTxt=`📊 持續推進中：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格）— 穩步補齊缺口並落實題目驗收即可達標。`;
+    }
+
+    const kpi1Color=mainAttRate===null?'var(--mute)':mainAttRate>=90?'var(--ok-ink)':mainAttRate>=80?'var(--warn-ink)':'var(--miss-ink)';
+    const kpi1Bar=mainAttRate===null?'var(--rule)':mainAttRate>=90?'var(--green)':mainAttRate>=80?'var(--cls-bar)':'var(--red)';
+    const kpi2Color=mainStdRate===null?'var(--mute)':mainStdPass?'var(--ok-ink)':mainStdRate>=70?'var(--warn-ink)':'var(--miss-ink)';
+    const kpi2Bar=mainStdRate===null?'var(--rule)':mainStdPass?'var(--green)':mainStdRate>=70?'var(--cls-bar)':'var(--red)';
+    const kpi2TagCls=mainStdRate===null?'':mainStdPass?'pass':(isOngoingWk&&mainStdRate>=85)?'pass':'fail';
+    const kpi2TagTxt=mainStdRate===null?(isOngoingWk?'進行中':'尚未判定'):mainStdPass?'✓ 達標':mainStdRate>=85?'格數追趕中':'✕ 未達標';
+
+    topMetaHtml=`<span class="hint" style="margin:0">四門主科（材／電／結／日）核心指標</span>`;
+    kpiCardsHtml=`
       <div class="ckpi">
         <div class="ckpi-hd">
           <small>核心 KPI 1 · 四門主科總出席率（目標 ≥ 90%）</small>
@@ -2081,8 +2159,86 @@ function rReview(){
           ${mainStdTotal?`<span class="cap-pill ${specPct>=85?'ok':specPct>=50?'warn':'over'}" title="主科自習格中已填寫具體章節／題號的比例">題目驗收填寫 ${specPct}%</span>`:''}
           <span class="cap-pill">總時長 ${totMin} 分（${(totMin/60).toFixed(1)}h）</span>
         </div>
+      </div>`;
+  }
+
+  /* 7 日睡眠紅燈條（收在「每日紀錄與整週睡眠」折疊區內） */
+  const boLbl={ok:'≤00:30',warn:'~01:00',late:'>01:00','':'未記'};
+  const sleepStrip=`<div class="slp-strip" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:12px">${slp.days.map(x=>`<div class="slp-day ${x.bo}"><b>週${DN[x.i]}</b><span>${boLbl[x.bo]}</span><small>${x.wu?'起 '+x.wu:'–'}</small></div>`).join('')}</div>`;
+
+  /* 時段熱圖與分區條 */
+  const zoneBars=Object.values(zoneMap).map(z=>{
+    const tot=z.ok+z.miss+z.todo;
+    const jd=z.ok+z.miss,pct=jd?Math.round(z.ok/jd*100)+'%':'–';
+    const wOk=tot?z.ok/tot*100:0,wMs=tot?z.miss/tot*100:0,wTd=tot?z.todo/tot*100:0;
+    const lbl=z.n.replace('（',' ').replace('）','');
+    return`<div class="bar-row-s zone-row"><span style="font-weight:600;color:var(--ink-2)">${lbl}</span><div class="bar-track" title="${z.n}：照進度 ${z.ok} 格 / 沒照 ${z.miss} 格 / 待辦 ${z.todo} 格"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div><span class="bar-val">${pct} · ✓${z.ok}/✕${z.miss}</span></div>`;
+  }).join('');
+
+  const hmCells=R.map(r=>{
+    const m=rowMap[r.id],tot=m.ok+m.miss+m.todo,jd=m.ok+m.miss,pct=jd?Math.round(m.ok/jd*100):null;
+    const bg=pct===null?'var(--soft)':pct>=75?'var(--ok-bg)':pct>=45?'var(--warn-bg)':'var(--miss-bg)';
+    const bd=pct===null?'var(--rule)':pct>=75?'var(--ok-bd)':pct>=45?'var(--warn-bd)':'var(--miss-bd)';
+    const col=pct===null?'var(--mute)':pct>=75?'var(--ok-ink)':pct>=45?'var(--warn-ink)':'var(--miss-ink)';
+    const wOk=tot?m.ok/tot*100:0,wMs=tot?m.miss/tot*100:0,wTd=tot?m.todo/tot*100:0;
+    const cntTxt=tot?(jd?`✓${m.ok} ✕${m.miss}`:`待 ${m.todo}`):'無排程';
+    const lbl=/點/.test(r.n)?r.n:r.n==='n'?'午休 n':'第 '+r.n+' 節';
+    return`<div class="hm-cell" style="background:${bg};border-color:${bd}" title="${esc(lbl)}：照進度 ${m.ok} 格、沒照進度 ${m.miss} 格、待辦 ${m.todo} 格"><b>${esc(lbl)}</b><span class="hm-pct" style="color:${col}">${pct===null?'–':pct+'%'}</span><span class="hm-cnt">${cntTxt}</span><div class="hm-bar"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div></div>`;
+  }).join('');
+
+  /* 各科投入排行 */
+  const subjRows=Object.values(subjMap).filter(s=>statsScope==='week'||s.ok+s.miss+s.todo>0).sort((a,b)=>(b.ok+b.miss+b.todo)-(a.ok+a.miss+a.todo));
+  const maxSubj=Math.max(1,...subjRows.map(s=>s.ok+s.miss+s.todo));
+  const subjBars=subjRows.map(s=>{
+    const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
+    const pct=jd?Math.round(s.ok/jd*100)+'%':'–';
+    return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}（已填題目驗收 ${s.spec}/${tot}）"><i class="bar-ok" style="width:${s.ok/maxSubj*100}%"></i><i class="bar-miss" style="width:${s.miss/maxSubj*100}%"></i><i class="bar-todo" style="width:${s.todo/maxSubj*100}%"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
+  }).join('');
+
+  const actRows=Object.values(actMap).filter(s=>s.ok+s.miss+s.todo>0).sort((a,b)=>(b.ok+b.miss+b.todo)-(a.ok+a.miss+a.todo));
+  const maxAct=Math.max(1,...actRows.map(s=>s.ok+s.miss+s.todo));
+  const actBars=actRows.map(s=>{
+    const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss,pct=jd?Math.round(s.ok/jd*100)+'%':'–';
+    return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}"><i class="bar-ok" style="width:${s.ok/maxAct*100}%"></i><i class="bar-miss" style="width:${s.miss/maxAct*100}%"></i><i class="bar-todo" style="width:${s.todo/maxAct*100}%;background:var(--free-bar)"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
+  }).join('');
+
+  /* 上課出席與翹課統計 */
+  const clsRows=Object.values(clsMap).sort((a,b)=>b.miss-a.miss||(b.ok+b.miss)-(a.ok+a.miss));
+  const maxCls=Math.max(1,...clsRows.map(x=>x.ok+x.miss+x.blank));
+  const clsBars=clsRows.map(x=>{
+    const jd=x.ok+x.miss,pct=jd?Math.round(x.ok/jd*100)+'%':'–';
+    const valTxt=`出席 ${x.ok}/翹 ${x.miss} · ${pct}`;
+    const tip=`${x.n}：有上課 ${x.ok} 節、翹課 ${x.miss} 節（其中被其他行程覆蓋 ${x.cover} 節）${x.blank?`、清空 ${x.blank} 節`:''}`;
+    return`<div class="att-row"><span class="att-name" title="${esc(x.n)}">${x.main?'★ ':''}${esc(x.n)}</span><div class="bar-track" title="${esc(tip)}"><i class="bar-ok" style="width:${x.ok/maxCls*100}%"></i><i class="bar-miss" style="width:${x.miss/maxCls*100}%"></i><i class="bar-cls" style="width:${x.blank/maxCls*100}%"></i></div><span class="bar-val">${valTxt}</span></div>`;
+  }).join('');
+
+  /* 跨週趨勢圖 */
+  const trendWks=[...wks].reverse();
+  const trendData=trendWks.map(wk=>{const q=studyStatsOf(docs[key(wk)]);return{wk,...q,todo:Math.max(0,q.total-q.done-q.miss)}});
+  const maxWk=Math.max(10,...trendData.map(x=>x.total));
+  const trendCols=trendData.map(x=>{
+    const hTot=Math.max(8,Math.round(x.total/maxWk*92));
+    const hOk=x.total?Math.round(x.done/x.total*hTot):0;
+    const hMs=x.total?Math.round(x.miss/x.total*hTot):0;
+    const hTd=Math.max(0,hTot-hOk-hMs);
+    const jd=x.done+x.miss,pct=jd?Math.round(x.done/jd*100)+'%':'–';
+    return`<button class="tr-col ${x.wk===week?'cur':''}" data-jump="${x.wk}" title="${rng(x.wk)}：讀書 ${x.done}/${x.total}（沒照 ${x.miss}）點擊前往"><span class="pct">${pct}</span><div class="tr-stack" style="height:${hTot}px"><i class="bar-ok" style="height:${hOk}px;width:100%"></i><i class="bar-miss" style="height:${hMs}px;width:100%"></i><i class="bar-todo" style="height:${hTd}px;width:100%"></i></div><small>${md(addD(x.wk,0))}</small></button>`;
+  }).join('');
+
+  const hasStudyFold=totStudyAll>0;
+  const showClsInFold=clsJudged>0&&!isVacMode;
+  const hasAttFold=showClsInFold||totAct>0;
+  const attFoldTitle=showClsInFold?'🎓 上課出席與時間安排明細':'🎯 時間安排分布明細';
+
+  $('#v-review').innerHTML=`
+    <div class="st-top">
+      <div class="st-seg">
+        <button data-ss="week" aria-pressed="${statsScope==='week'}">本週（${rng(week)}）</button>
+        <button data-ss="all" aria-pressed="${statsScope==='all'}">全部已記錄（${wks.length} 週）</button>
       </div>
+      ${topMetaHtml}
     </div>
+    <div class="core-kpi-grid">${kpiCardsHtml}</div>
     <div class="rev-card">
       <h3>${statsScope==='week'?`本週結論與行動建議（${rng(week)}）`:`全學期結論與行動建議（${wks.length} 週）`}</h3>
       <div class="rev-verdict ${verdictCls}">${verdictTxt}</div>
@@ -2090,7 +2246,7 @@ function rReview(){
         <div class="rev-box"><h4>🔍 執行狀況復盤</h4><ul class="rev-ul">${findings.map(x=>`<li>${x}</li>`).join('')}</ul></div>
         <div class="rev-box"><h4>🎯 優先行動建議</h4><ul class="rev-ul">${actions.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       </div>
-      ${statsScope==='week'?`<div class="rev-note"><label for="wkRev">本週個人復盤筆記（自動同步至 GitHub）</label><textarea id="wkRev" rows="2" data-p="review" placeholder="寫下這週哪裡卡住、為什麼會晚睡或沒算完、下週要怎麼修正…">${esc(W().review||'')}</textarea></div>`:''}
+      ${statsScope==='week'?`<div class="rev-note"><label for="wkRev">本週個人復盤筆記（自動同步至 GitHub）</label><textarea id="wkRev" rows="2" data-p="review" placeholder="寫下這週哪裡卡住、為什麼會晚睡或沒算完、下週要怎麼修正…">${esc(curDoc.review||'')}</textarea></div>`:''}
     </div>
     ${statsScope==='week'?`<details class="st-fold" data-fold="log" ${foldOpen.log?'open':''}>
       <summary><span class="sf-l">📅 每日紀錄與整週睡眠</span><span class="sf-r">${totMin} 分 · 睡眠已記 ${slp.recorded}/7 天</span></summary>
@@ -2114,9 +2270,9 @@ function rReview(){
       </div>
     </details>`:''}
     ${hasAttFold?`<details class="st-fold" data-fold="att" ${foldOpen.att?'open':''}>
-      <summary><span class="sf-l">🎓 上課出席與時間安排明細</span><span class="sf-r">${clsRate===null?'':`全科出席 ${clsRate}%`}${clsRate!==null&&totAct?' · ':''}${totAct?`時間安排 ${totAct} 格`:''}</span></summary>
+      <summary><span class="sf-l">${attFoldTitle}</span><span class="sf-r">${showClsInFold?`全科出席 ${clsRate}%`:''}${showClsInFold&&totAct?' · ':''}${totAct?`時間安排 ${totAct} 格`:''}</span></summary>
       <div class="st-fold-body">
-        ${clsJudged?`<div class="st-card" style="margin-bottom:${totAct?12:0}px">
+        ${showClsInFold?`<div class="st-card" style="margin-bottom:${totAct?12:0}px">
           <h3>上課出席與翹課統計<small>★ 四門主科 · 純黃色＝有出席；被覆蓋或標 ✕＝翹課</small></h3>
           <div class="att-pills">
             <span class="att-pill ${clsRate>=90?'ok':clsRate>=75?'pend':'miss'}">全科出席率 ${clsRate}%</span>
@@ -2186,7 +2342,12 @@ function openWkPop(){
 $('#range').onclick=openWkPop;
 
 /* ---------- 操作 & 拖曳連續塗色 ---------- */
-function go(w){closePop();closeWkPop();closeHelpPop();week=w;render()}
+function go(w){
+  closePop();closeWkPop();closeHelpPop();week=w;
+  if(bslot&&!slots().some(x=>x.id===bslot))bslot='';
+  if(baslot&&!actSlots().some(x=>x.id===baslot))baslot='';
+  render();
+}
 $('#prev').onclick=()=>go(ymd(addD(week,-7)));
 $('#next').onclick=()=>go(ymd(addD(week,7)));
 $('#now').onclick=()=>{day=(new Date().getDay()+6)%7;go(monday())};
@@ -2390,6 +2551,7 @@ $('main').addEventListener('click',e=>{
   if(b.id==='toggleEdit'){editMode=!editMode;if(!editMode)brush='edit';closePop();closeHelpPop();rTools();rGrid();requestAnimationFrame(syncStickyTop);return}
   if(b.id==='helpBtn')return openHelpPop(b);
   if('openLog'in D){tab='review';statsScope='week';foldOpen.log=true;render();$('[data-fold="log"]')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if('wkCats'in D)return openWeekCatsDlg();
   if(b.id==='dlMgr'||D.dl)return openDeadlinesDlg();
   if(D.b){brush=D.b;closePop();rTools();rGrid();requestAnimationFrame(syncStickyTop)}
   else if(D.qs){bslot=bslot===D.qs?'':D.qs;rTools()}
@@ -2572,15 +2734,17 @@ addEventListener('scroll',()=>{if(!pop.hidden){const a=$(`[data-c="${popKey}"]`)
 
 /* ---------- Dialogs（模板 / 設定與固定課表 / 備份） ---------- */
 const dc=$('#dc');dc.addEventListener('click',e=>{if(e.target===dc)dc.close()});dc.addEventListener('close',()=>{dc.dataset.kind='';if(later)refresh()});
-const PARTS=[['cells','時間表（上課、讀書、時間安排格）'],['own','時間表下方的「自己的時間」'],['plan','讀書安排'],['sched','時間安排'],['lp','每日的「預定」']];
-const studySet=()=>new Set(slots().map(x=>x.id));
-const actSet=()=>new Set(actSlots().map(x=>x.id));
-const has=(d,k)=>k==='cells'?Object.keys(d.cells||{}).length>0
+const PARTS=[['cats','本週自訂科目與分類'],['cells','時間表（上課、讀書、時間安排格）'],['own','時間表下方的「自己的時間」'],['plan','讀書安排'],['sched','時間安排'],['lp','每日的「預定」']];
+const studySet=(d=W())=>new Set(slotsOf(d).map(x=>x.id));
+const actSet=(d=W())=>new Set(actSlotsOf(d).map(x=>x.id));
+const has=(d,k)=>k==='cats'?hasCustomCats(d)
+  :k==='cells'?Object.keys(d.cells||{}).length>0
   :k==='own'?(!!d.own||Object.values(d.log||{}).some(l=>l?.own))
-  :k==='plan'?Object.entries(d.plan||{}).some(([id,a])=>studySet().has(id)&&a.some(i=>i.x))
-  :k==='sched'?Object.entries(d.plan||{}).some(([id,a])=>actSet().has(id)&&a.some(i=>i.x))
+  :k==='plan'?Object.entries(d.plan||{}).some(([id,a])=>studySet(d).has(id)&&a.some(i=>i.x))
+  :k==='sched'?Object.entries(d.plan||{}).some(([id,a])=>actSet(d).has(id)&&a.some(i=>i.x))
   :Object.values(d.log||{}).some(l=>l?.plan);
 function sum(d){const c=Object.values(d.cells||{}),n=Object.values(d.plan||{}).flat().filter(i=>i.x).length,t=[];
+  if(hasCustomCats(d))t.push(`自訂 ${subjectsOf(d).length} 科`);
   const a=c.filter(x=>x.c).length,b=c.filter(x=>x.r).length;if(a)t.push(`上課 ${a} 格`);if(b)t.push(`讀書 ${b} 格`);const f=c.filter(x=>x.o).length;if(f)t.push(`安排 ${f} 格`);if(n)t.push(`待辦 ${n} 項`);if(has(d,'lp'))t.push('每日預定');if(has(d,'own'))t.push('自己的時間');return t.join('・')||'空白'}
 const ck=(k,n,v,st='')=>`<label class="ck" ${st}><input type="checkbox" id="o-${k}" ${v?'checked':''}>${n}</label>`;
 const freshCells=c=>{const o={};for(const[k,v]of Object.entries(c||{})){const p=packCell({...v,d:false,m:false});if(p)o[k]=p}return o};
@@ -2608,13 +2772,19 @@ function copyDlg(){
     const on=k=>!!$('#o-'+k)?.checked,s=clone({...blank(),...docs[src]});
     if(![...PARTS.map(x=>x[0]),'ll'].some(on))return dc.close();
     mark(true);const w=edit();
+    if(on('cats')||(hasCustomCats(s)&&(on('cells')||on('plan')||on('sched')))){
+      if(s.subjects?.length)w.subjects=clone(s.subjects);
+      if(s.activities?.length)w.activities=clone(s.activities);
+    }
     if(on('cells'))w.cells=freshCells(s.cells);
     if(on('own')){w.own=s.own;for(let i=0;i<7;i++){if(s.log[i]?.own){const l=w.log[i]??={};l.own=s.log[i].own}}}
     if(on('plan')||on('sched')){
-      const allow=new Set([...(on('plan')?studySet():[]),...(on('sched')?actSet():[])]);
+      const sStd=studySet(s),wStd=studySet(w),sAct=actSet(s),wAct=actSet(w);
+      const dropIds=new Set([...(on('plan')?[...wStd,...sStd]:[]),...(on('sched')?[...wAct,...sAct]:[])]);
+      const srcAllow=new Set([...(on('plan')?sStd:[]),...(on('sched')?sAct:[])]);
       const keepPlan={};
-      for(const k of Object.keys(w.plan||{}))if(!allow.has(k))keepPlan[k]=w.plan[k];
-      w.plan={...keepPlan,...freshPlan(s.plan,on('todo'),allow)};
+      for(const k of Object.keys(w.plan||{}))if(!dropIds.has(k))keepPlan[k]=w.plan[k];
+      w.plan={...keepPlan,...freshPlan(s.plan,on('todo'),srcAllow)};
     }
     for(let i=0;i<7;i++){const a=s.log[i]||{},l=w.log[i]??={};if(on('lp'))l.plan=a.plan||'';if(on('ll'))for(const k of['min','act','st','note','next','own'])l[k]=a[k]??(k==='min'||k==='st'?0:'');const pk=packLog(l);if(pk)w.log[i]=pk;else delete w.log[i]}
     commit();dc.close();render();toast('已複製',true)};
@@ -2641,8 +2811,13 @@ function saveDlg(){
     if(!P.some(([k])=>on(k)))return err('至少選一個要存的部分。');
     const id=old||'t_'+nid(),log={};
     for(const i in w.log){const o={};if(on('lp')&&w.log[i]?.plan)o.plan=w.log[i].plan;if(on('own')&&w.log[i]?.own)o.own=w.log[i].own;if(Object.keys(o).length)log[i]=o}
-    const allow=new Set([...(on('plan')?studySet():[]),...(on('sched')?actSet():[])]);
-    docs[id]={v:2,name,made:docs[old]?.made||Date.now(),cells:on('cells')?freshCells(w.cells):{},own:on('own')?w.own:'',plan:allow.size?freshPlan(w.plan,false,allow):{},log};
+    const allow=new Set([...(on('plan')?studySet(w):[]),...(on('sched')?actSet(w):[])]);
+    const tplDoc={v:2,name,made:docs[old]?.made||Date.now(),cells:on('cells')?freshCells(w.cells):{},own:on('own')?w.own:'',plan:allow.size?freshPlan(w.plan,false,allow):{},log};
+    if(on('cats')||hasCustomCats(w)){
+      if(w.subjects?.length)tplDoc.subjects=clone(w.subjects);
+      if(w.activities?.length)tplDoc.activities=clone(w.activities);
+    }
+    docs[id]=tplDoc;
     touch(id);dc.close();render();toast(`已存成模板「${name}」`)};
   if(!dc.open)dc.showModal();
 }
@@ -2667,22 +2842,66 @@ function exportBackup(){
   const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,saved:new Date().toISOString(),docs:packed})],{type:'application/json'}));
   const a=document.createElement('a');a.href=u;a.download='planner-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);toast('精簡備份已下載');
 }
+/* 每週獨立科目與分類編輯（只套用當週，絕不覆蓋過去已記錄週次） */
+function openWeekCatsDlg(){
+  dc.dataset.kind='wkcats';
+  closePop();closeWkPop();closeHelpPop();
+  const w0=W(),pv=prevWeek();
+  const c={subjects:clone(subjectsOf(w0)),activities:clone(activitiesOf(w0))};
+  const li=(k,n)=>`<h3>${n}</h3>${c[k].map((x,i)=>`<div class="er"><input type="text" data-k="${k}" data-x2="${i}" value="${esc(x.n)}" maxlength="6" aria-label="${n} ${i+1}"><button class="x" data-rm="${k}|${i}" aria-label="刪除 ${esc(x.n)}">×</button></div>`).join('')}<button class="add" data-ad="${k}">＋ 新增${n}</button>`;
+  const draw=()=>{
+    dc.innerHTML=`<h2 id="dct">本週科目與分類（${rng(week)}）</h2>
+      <p class="hint">修改只會套用到<b>這一週</b>，完全不會影響前面已記錄的學期週次。存成模板時也會一起帶走。</p>
+      <div class="sb" style="margin-bottom:6px">
+        <button data-wp="vac">❄️ 套用寒假範本</button>
+        ${pv?`<button data-wp="prev">承接上一週（${rng(pv)}）</button>`:''}
+        ${hasCustomCats(w0)?'<button data-wp="def">還原學期預設</button>':''}
+      </div>
+      ${li('subjects','本週讀書科目')}${li('activities','本週時間安排分類')}
+      <div class="ft"><button data-x>取消</button><button class="go" data-ok>套用到本週</button></div>`;
+  };
+  draw();
+  dc.oninput=e=>{const D=e.target.dataset;if(D.k)c[D.k][D.x2].n=e.target.value};
+  dc.onsubmit=null;
+  dc.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+    if(D.wp==='vac'){c.subjects=clone(VACATION_PRESET.subjects);c.activities=clone(VACATION_PRESET.activities);draw();toast('已載入寒假範本，可自由增刪改名後按套用')}
+    else if(D.wp==='prev'&&pv){const pd=docs[key(pv)];c.subjects=clone(subjectsOf(pd));c.activities=clone(activitiesOf(pd));draw();toast(`已帶入 ${rng(pv)} 的科目與分類`)}
+    else if(D.wp==='def'){
+      mark(true);const w=edit();delete w.subjects;delete w.activities;
+      commit();bslot='';baslot='';dc.close();render();toast('本週已還原使用全域學期預設科目');
+    }
+    else if(D.rm){const[k,i]=D.rm.split('|');if(c[k].length>1)c[k].splice(i,1);else toast('至少需保留 1 個項目');draw()}
+    else if(D.ad){c[D.ad].push({id:(D.ad==='activities'?'wa':'ws')+nid(),n:''});draw();[...dc.querySelectorAll(`[data-k="${D.ad}"]`)].pop().focus()}
+    else if('x'in D)dc.close();
+    else{
+      const ns=c.subjects.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);
+      const na=c.activities.map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);
+      if(!ns.length||!na.length)return toast('讀書科目與時間安排分類至少各保留 1 項');
+      mark(true);const w=edit();w.subjects=ns;w.activities=na;
+      if(bslot&&!slotsOf(w).some(x=>x.id===bslot))bslot='';
+      if(baslot&&!actSlotsOf(w).some(x=>x.id===baslot))baslot='';
+      commit();dc.close();render();toast(`已更新 ${rng(week)} 專屬科目（不影響其他週）`);
+    }
+  };
+  if(!dc.open)dc.showModal();
+}
 function openCfgDlg(){
   dc.dataset.kind='cfg';
   closePop();closeWkPop();closeHelpPop();
   const c=clone({subjects:cfg().subjects,activities:actList(),rows:cfg().rows,baseClasses:baseClasses(),deadlines:deadlines()});
-  const li=(k,n)=>`<h3>${n}</h3>${c[k].map((x,i)=>`<div class="er"><input type="text" data-k="${k}" data-x2="${i}" value="${esc(x.n)}" maxlength="${k==='rows'?8:4}" aria-label="${n} ${i+1}"><button class="x" data-rm="${k}|${i}" aria-label="刪除 ${esc(x.n)}">×</button></div>`).join('')}<button class="add" data-ad="${k}">＋ 新增${n}</button>`;
+  const li=(k,n)=>`<h3>${n}</h3>${c[k].map((x,i)=>`<div class="er"><input type="text" data-k="${k}" data-x2="${i}" value="${esc(x.n)}" maxlength="${k==='rows'?8:6}" aria-label="${n} ${i+1}"><button class="x" data-rm="${k}|${i}" aria-label="刪除 ${esc(x.n)}">×</button></div>`).join('')}<button class="add" data-ad="${k}">＋ 新增${n}</button>`;
   const draw=()=>{
     const bcCnt=Object.keys(c.baseClasses||{}).length;
-    dc.innerHTML=`<h2 id="dct">科目、時間安排、時段與固定課表</h2>
-      <p class="hint">修改會套用到所有週。固定課表只會在手動填入時套用，不會覆蓋已刪除的節次。</p>
+    dc.innerHTML=`<h2 id="dct">全域預設科目、時段與固定課表</h2>
+      <p class="hint">此處為「未自訂科目週次」的全域預設（修改會影響未自訂的舊週）。若只想改寒假或單週科目，請用「編輯本週科目」。</p>
       <h3>固定課表（目前 ${bcCnt} 節）</h3>
       <div class="sb" style="margin-bottom:8px">
         <button data-bc="fromWeek">把本週上課存為固定課表</button>
         <button data-bc="applyNow">套用到本週空白上課格</button>
         <button data-bc="reset">還原預設 27 節</button>
       </div>
-      ${li('subjects','讀書科目')}${li('activities','時間安排分類')}${li('rows','時段')}
+      ${li('subjects','全域預設讀書科目')}${li('activities','全域預設時間安排分類')}${li('rows','時段')}
       <div class="ft"><button data-x>取消</button><button class="go" data-ok>儲存</button></div>`;
   };
   draw();dc.oninput=e=>{const D=e.target.dataset;if(D.k)c[D.k][D.x2].n=e.target.value};
@@ -2712,9 +2931,10 @@ function drawGearDlg(){
     <div class="gear-sec">
       <h3>模板與課表</h3>
       <div class="sb">
+        <button data-g="wkcats">✎ 編輯本週科目（僅影響本週）</button>
         <button data-g="save">把本週存成模板</button>
         <button data-g="copy">複製或管理模板</button>
-        <button data-g="cfg">科目、時段與固定課表</button>
+        <button data-g="cfg">全域預設科目、時段與固定課表</button>
       </div>
     </div>
     <div class="gear-sec">
@@ -2736,6 +2956,7 @@ function openGearDlg(){
   dc.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;const D=b.dataset;
     if('x'in D)return dc.close();
+    if(D.g==='wkcats')return openWeekCatsDlg();
     if(D.g==='save')return saveDlg();
     if(D.g==='copy')return copyDlg();
     if(D.g==='cfg')return openCfgDlg();
@@ -2749,8 +2970,8 @@ const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),txt=x=>typeof x==='string
 function tidy(id,d){
   if(!obj(d))return null;
   const key=k=>/^[\w-]{1,40}$/.test(k);
+  const L=a=>Array.isArray(a)?a.filter(x=>obj(x)&&key(x.id)&&txt(x.n)).map(x=>({id:x.id,n:txt(x.n)})):[];
   if(id==='config'){
-    const L=a=>Array.isArray(a)?a.filter(x=>obj(x)&&key(x.id)&&txt(x.n)).map(x=>({id:x.id,n:txt(x.n)})):[];
     const c={v:d.v,at:+d.at||0,subjects:L(d.subjects),rows:L(d.rows)};
     const acts=L(d.activities);if(acts.length)c.activities=acts;
     if(obj(d.baseClasses)){c.baseClasses={};for(const[k,v]of Object.entries(d.baseClasses))if(key(k)&&txt(v))c.baseClasses[k]=txt(v)}
@@ -2759,6 +2980,9 @@ function tidy(id,d){
   }
   if(!/^(w\d{4}-\d\d-\d\d|t_\w{1,20})$/.test(id))return null;
   const o={v:d.v,at:+d.at||0,cells:{},own:txt(d.own),review:txt(d.review),plan:{},log:{}};
+  const ws=L(d.subjects),wa=L(d.activities);
+  if(ws.length)o.subjects=ws;
+  if(wa.length)o.activities=wa;
   if(id[0]==='t'){o.name=txt(d.name)||'未命名模板';o.made=+d.made||0}
   for(const[k,c]of Object.entries(obj(d.cells)?d.cells:{}))if(key(k)&&obj(c)){const p=packCell({c:!!c.c,r:!!c.r,o:!!c.o,d:!!c.d,m:!!c.m,s:txt(c.s),t:txt(c.t)});if(p)o.cells[k]=p}
   for(const[k,a]of Object.entries(obj(d.plan)?d.plan:{}))if(key(k)&&Array.isArray(a))o.plan[k]=a.filter(obj).map(i=>({id:nid(),x:txt(i.x),d:!!i.d}));
