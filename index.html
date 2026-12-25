@@ -105,51 +105,59 @@ a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- Header ---------- */
+/* ---------- Header (ultra-compact single row on desktop) ---------- */
 header{background:var(--card);border-bottom:1px solid var(--rule)}
-header .in{padding-block:12px 0}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:8px}
-.brand-ico{width:22px;height:22px;border-radius:6px;flex:none;display:block}
-h1{font-size:18px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}
-.ac{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+header .in{padding-block:8px 0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:7px;flex:none}
+.brand-ico{width:20px;height:20px;border-radius:6px;flex:none;display:block}
+h1{font-size:16.5px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.02em}
+.wk{display:flex;align-items:center;gap:6px;flex-wrap:wrap;order:3;width:100%;margin-top:2px}
+.wk-nav{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:8px;background:var(--card);overflow:hidden}
+.wk-nav button{border:0;border-radius:0;min-height:30px;padding:0 9px;background:transparent}
+.wk-nav .ar{width:30px;padding:0;font-size:15px;color:var(--ink-2)}
+#range{
+  font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  padding:0 9px;border-inline:1px solid var(--rule);min-height:30px;gap:4px;
+}
+#range::after{content:'▾';font-size:10px;color:var(--mute);margin-left:2px}
+#now{min-height:30px;font-size:12px;padding:0 9px}
+.ac{display:flex;align-items:center;gap:6px;margin-left:auto;order:2}
+#copy{min-height:30px;font-size:12px;padding:0 10px}
 #stat{
-  min-height:26px;font-size:12px;color:var(--mute);background:var(--soft);border:1px solid transparent;
-  padding:2px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;font-weight:500;
+  min-height:26px;font-size:11.5px;color:var(--mute);background:var(--soft);border:1px solid transparent;
+  padding:2px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;font-weight:500;
 }
 #stat:hover:not(:disabled){border-color:var(--rule);color:var(--ink)}
 #stat::before{content:'';width:6px;height:6px;border-radius:99px;background:var(--mute)}
 #stat[data-s=ok]::before{background:var(--green)}
 #stat[data-s=busy]::before{background:var(--accent)}
 #stat[data-s=err]::before{background:var(--red)}
-#acct{min-height:28px;font-size:12.5px;padding:0 10px}
-
-.bar-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
-.wk{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.wk-nav{display:inline-flex;align-items:center;border:1px solid var(--rule);border-radius:8px;background:var(--card);overflow:hidden}
-.wk-nav button{border:0;border-radius:0;min-height:32px;padding:0 10px;background:transparent}
-.wk-nav .ar{width:32px;padding:0;font-size:16px;color:var(--ink-2)}
-#range{
-  font-weight:600;font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap;
-  padding:0 10px;border-inline:1px solid var(--rule);min-height:32px;gap:4px;
+.gear-btn{
+  width:30px;min-height:30px;padding:0;border-radius:8px;border:1px solid var(--rule);
+  background:var(--card);color:var(--ink-2);position:relative;
 }
-#range::after{content:'▾';font-size:10px;color:var(--mute);margin-left:2px}
-#now{min-height:32px;font-size:12.5px;padding:0 10px}
-.tp{display:flex;align-items:center;gap:6px}
-.tp button{min-height:32px;font-size:12.5px;padding:0 11px}
+.gear-btn:hover{background:var(--soft);color:var(--ink)}
+.gear-btn svg{width:15px;height:15px;display:block}
+.gear-btn.has-err::after{content:'';position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:99px;background:var(--red)}
+@media(min-width:720px){
+  .top{flex-wrap:nowrap}
+  .wk{order:2;width:auto;margin-top:0;margin-left:8px}
+  .ac{order:3}
+}
 
-header nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+header nav{display:flex;gap:4px;margin-top:6px;overflow-x:auto;scrollbar-width:none}
 header nav::-webkit-scrollbar{display:none}
 header nav button{
   flex:none;border:0;border-bottom:2px solid transparent;border-radius:8px 8px 0 0;background:transparent;
-  padding:8px 13px 9px;min-height:auto;color:var(--mute);font-weight:600;font-size:13.5px;
-  gap:7px;white-space:nowrap;
+  padding:6px 13px 7px;min-height:auto;color:var(--mute);font-weight:600;font-size:13.5px;
+  gap:6px;white-space:nowrap;
 }
 header nav button:hover{color:var(--ink);background:var(--soft)}
 header nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);background:transparent}
 header nav small{
-  font-weight:500;font-size:11.5px;font-variant-numeric:tabular-nums;
-  background:var(--soft);color:var(--mute);padding:1px 7px;border-radius:999px;
+  font-weight:500;font-size:11px;font-variant-numeric:tabular-nums;
+  background:var(--soft);color:var(--mute);padding:1px 6px;border-radius:999px;
 }
 header nav button[aria-selected=true] small{background:var(--ink);color:var(--card)}
 
@@ -186,24 +194,47 @@ header nav button[aria-selected=true] small{background:var(--ink);color:var(--ca
 .dl-add:hover{color:var(--ink);border-style:solid}
 
 /* ---------- Main & Empty State ---------- */
-main{padding-block:12px 96px}
+main{padding-block:8px 64px}
 .empty{
-  display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;
+  display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;
   background:var(--card);border:1px solid var(--rule);border-radius:10px;
-  padding:10px 14px;margin-bottom:12px;box-shadow:var(--shadow-sm);font-size:13.5px;
+  padding:8px 12px;margin-bottom:8px;box-shadow:var(--shadow-sm);font-size:13px;
 }
 
-/* ---------- Sticky Brush Toolbar ---------- */
+/* ---------- Sticky View / Edit Toolbar ---------- */
 .tools-wrap{
   position:sticky;top:0;z-index:30;
-  background:color-mix(in srgb,var(--bg) 92%,transparent);
+  background:color-mix(in srgb,var(--bg) 94%,transparent);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  padding:6px 0 8px;margin-bottom:6px;
+  padding:4px 0 6px;margin-bottom:4px;
 }
+.view-bar{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  min-height:32px;
+}
+.view-bar .edit-toggle{min-height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.view-bar .dl-mini{
+  min-height:28px;padding:0 9px;border-radius:999px;font-size:12px;
+  border-style:dashed;color:var(--mute);background:transparent;
+}
+.view-bar .dl-mini:hover{color:var(--ink);border-style:solid;background:var(--card)}
+.view-bar-r{margin-left:auto;display:flex;align-items:center;gap:5px}
+.ico-btn{
+  width:28px;min-height:28px;padding:0;border-radius:999px;font-size:12.5px;font-weight:700;
+  color:var(--mute);background:var(--card);border:1px solid var(--rule);
+}
+.ico-btn:hover{color:var(--ink);background:var(--soft)}
+.hist-btn{
+  width:28px;min-height:28px;padding:0;border-radius:6px;border:1px solid transparent;
+  background:transparent;color:var(--ink);
+}
+.hist-btn:hover:not(:disabled){background:var(--soft)}
+.hist-btn:disabled{opacity:.3}
+.hist-btn svg{width:15px;height:15px;display:block}
 .tools{
   display:flex;flex-wrap:wrap;gap:4px;align-items:center;
   background:var(--card);border:1px solid var(--rule);border-radius:10px;
-  padding:5px 8px;box-shadow:var(--shadow-sm);
+  padding:5px 8px;margin-top:6px;box-shadow:var(--shadow-sm);
 }
 .tools-grp{display:flex;flex-wrap:wrap;gap:3px;align-items:center}
 .tools button{
@@ -253,15 +284,15 @@ main{padding-block:12px 96px}
 .badge-ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-bd);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px;font-variant-numeric:tabular-nums}
 .badge-miss{background:var(--miss-bg);color:var(--miss-ink);border:1px solid var(--miss-bd);padding:1px 7px;border-radius:999px;font-weight:600;font-size:11.5px;font-variant-numeric:tabular-nums}
 
-/* Mobile 3-day / 7-day view bar */
-.m-view{display:none;align-items:center;gap:4px;margin-top:6px}
+/* Mobile 3-day / 7-day inline view bar */
+.m-view{display:none;align-items:center;gap:4px}
 .m-view .seg-m{display:inline-flex;background:var(--soft);padding:2px;border-radius:7px;gap:2px}
-.m-view .seg-m button{min-height:26px;padding:0 9px;border:0;border-radius:5px;font-size:12px;background:transparent;color:var(--mute)}
+.m-view .seg-m button{min-height:24px;padding:0 8px;border:0;border-radius:5px;font-size:11.5px;background:transparent;color:var(--mute)}
 .m-view .seg-m button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
-.m-shift{display:inline-flex;align-items:center;gap:3px;margin-left:auto}
-.m-shift button{min-height:26px;padding:0 8px;font-size:12px;border-radius:6px}
-.m-shift span{font-size:12px;font-weight:600;color:var(--ink-2);padding-inline:4px}
-@media(max-width:719px){.m-view{display:flex}}
+.m-shift{display:inline-flex;align-items:center;gap:2px}
+.m-shift button{min-height:24px;padding:0 6px;font-size:12px;border-radius:5px}
+.m-shift span{font-size:11.5px;font-weight:600;color:var(--ink-2);padding-inline:2px;white-space:nowrap}
+@media(max-width:719px){.m-view{display:inline-flex}}
 
 /* ---------- Schedule Grid Card ---------- */
 .grid-card{
@@ -407,33 +438,73 @@ main{padding-block:12px 96px}
 .c.pop-active .ev{box-shadow:inset 0 0 0 1.5px var(--accent)!important;z-index:4}
 .c.pop-active:not(:has(.ev)){background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
 
-/* ---------- Own time card (aligned daily cells) ---------- */
-.own-card{
+/* ---------- Compact Last-Night Sleep + Today Quick Note (time tab bottom) ---------- */
+.slp-quick{
   background:var(--card);border:1px solid var(--rule);border-radius:12px;
-  margin-top:12px;box-shadow:var(--shadow-sm);overflow:hidden;
+  margin-top:10px;padding:10px 14px;box-shadow:var(--shadow-sm);
+  display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;
 }
-.own-mob-hd{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:10px 14px 8px;border-bottom:1px solid var(--rule);
+.slp-q-main{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.slp-q-title{font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap}
+.slp-q-title small{font-weight:500;color:var(--mute);margin-left:4px}
+.slp-q-btns{display:inline-flex;gap:3px}
+.slp-q-btns button{
+  min-height:26px;height:26px;padding:0 8px;font-size:11.5px;font-weight:600;border-radius:6px;
+  border:1px solid var(--rule);background:transparent;color:var(--mute);font-variant-numeric:tabular-nums;
 }
-.own-mob-hd b{font-size:13.5px;font-weight:700;color:var(--ink)}
-.own-mob-hd small{font-size:11.5px;color:var(--mute)}
-.own-grid{display:grid;grid-template-columns:1fr}
-.own-gutter{display:none}
-.own-cell{
-  display:flex;flex-direction:column;gap:4px;padding:8px 12px;
-  border-bottom:1px solid var(--rule);background:transparent;
+.slp-q-btns button[data-bo="ok"][aria-pressed=true]{background:var(--ok-bg);border-color:var(--green);color:var(--ok-ink)}
+.slp-q-btns button[data-bo="warn"][aria-pressed=true]{background:var(--warn-bg);border-color:var(--cls-bar);color:var(--warn-ink)}
+.slp-q-btns button[data-bo="late"][aria-pressed=true]{background:var(--miss-bg);border-color:var(--red);color:var(--miss-ink)}
+.slp-q-wu{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mute)}
+.slp-q-wu input[type=time]{min-height:26px;height:26px;padding:1px 6px;font-size:12px;border-radius:6px;width:auto}
+.slp-q-tip{font-size:11px;color:var(--mute)}
+.slp-q-note{display:flex;align-items:center;gap:6px;flex:1 1 200px;min-width:160px}
+.slp-q-note input{min-height:28px;height:28px;padding:2px 9px;font-size:12.5px;background:var(--bg)}
+.slp-q-link{min-height:26px;padding:0 8px;font-size:11.5px;border:0;background:transparent;color:var(--accent);white-space:nowrap;margin-left:auto}
+.slp-q-link:hover{background:var(--accent-soft)}
+
+/* Todo filter bar */
+.todo-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.todo-add-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.todo-add-bar select{width:auto;min-height:30px;height:30px;padding:0 8px;font-size:12.5px}
+.todo-add-bar button{min-height:30px;padding:0 10px;font-size:12px}
+.sub-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sub-card-tag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.sub-card-tag.act{background:var(--free-bg);color:var(--free-ink)}
+.sub-card-tag.std{background:var(--std-bg);color:var(--std-ink)}
+.slot-more{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px dashed var(--rule)}
+.slot-more button{min-height:24px;padding:0 8px;font-size:11.5px;color:var(--mute);background:transparent;border-style:dashed}
+.slot-more button:hover{color:var(--ink);border-style:solid;background:var(--soft)}
+
+/* Collapsible review detail sections */
+.st-fold{
+  background:var(--card);border:1px solid var(--rule);border-radius:12px;
+  margin-top:10px;box-shadow:var(--shadow-sm);overflow:hidden;
 }
-.own-cell:last-child{border-bottom:0}
-.own-cell.is-today{background:var(--today-bg)}
-.own-cell-hd{display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.1}
-.own-cell.is-today .own-cell-hd{color:var(--accent)}
-.own-cell textarea{
-  border-color:transparent;background:transparent;padding:4px 6px;min-height:48px;
-  font-size:12.5px;line-height:1.45;border-radius:6px;
+.st-fold>summary{
+  list-style:none;padding:11px 15px;min-height:42px;font-size:13.5px;font-weight:700;color:var(--ink);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;
 }
-.own-cell textarea:hover{background:color-mix(in srgb,var(--soft) 70%,transparent)}
-.own-cell textarea:focus{background:var(--card);border-color:var(--accent)}
+.st-fold>summary::-webkit-details-marker{display:none}
+.st-fold>summary::before{display:none}
+.st-fold>summary .sf-l{display:inline-flex;align-items:center;gap:7px}
+.st-fold>summary .sf-l::before{content:'▸';color:var(--mute);font-size:12px;transition:transform .12s}
+.st-fold[open]>summary .sf-l::before{transform:rotate(90deg)}
+.st-fold>summary .sf-r{font-size:12px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.st-fold[open]>summary{border-bottom:1px solid var(--rule);background:var(--soft)}
+.st-fold-body{padding:12px 14px}
+
+/* Help Popover */
+#helpPop{
+  position:fixed;z-index:60;width:min(310px,calc(100vw - 20px));
+  background:var(--elev);color:var(--ink);border:1px solid var(--rule);border-radius:12px;
+  padding:12px 14px;box-shadow:var(--shadow-md);font-size:12.5px;line-height:1.55;
+}
+#helpPop ul{margin:6px 0 0;padding-left:16px;color:var(--ink-2)}
+#helpPop li{margin-bottom:4px}
+.gear-sec{padding:10px 0;border-top:1px solid var(--rule)}
+.gear-sec:first-of-type{border-top:0;padding-top:2px}
+.gear-sec h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--ink-2)}
 /* 每日睡眠紅燈線快速紀錄列（內嵌於時間表下方每日格＆本週紀錄） */
 .slp-mini{display:flex;flex-direction:column;gap:4px;padding:4px 0 6px;margin-bottom:4px;border-bottom:1px dashed var(--rule)}
 .slp-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
@@ -452,21 +523,9 @@ main{padding-block:12px 96px}
 .own-legacy{
   padding:8px 14px;border-top:1px solid var(--rule);background:var(--soft);
   display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute);
+  border-radius:10px;margin-top:8px;border:1px solid var(--rule);
 }
 .own-legacy input{min-height:30px;padding:3px 8px;font-size:12.5px}
-@media(min-width:720px){
-  .own-mob-hd{display:none}
-  .own-grid{grid-template-columns:minmax(44px,62px) repeat(7,minmax(0,1fr))}
-  .own-gutter{
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    padding:8px 4px;border-right:1px solid var(--rule);
-    font-size:11.5px;font-weight:600;line-height:1.3;text-align:center;color:var(--mute);
-    background:var(--card);
-  }
-  .own-cell{padding:7px 6px 6px;border-bottom:0;border-right:1px solid var(--rule)}
-  .own-cell:last-child{border-right:0}
-  .own-cell textarea{min-height:64px;padding:4px 5px}
-}
 
 /* ---------- Plan & Schedule Arrangement Tabs (讀書安排 / 時間安排) ---------- */
 .sched-sum{
@@ -767,9 +826,6 @@ details[open] summary::before{content:'▾'}
 <header><div class="in">
   <div class="top">
     <div class="brand"><img class="brand-ico" src="favicon.svg?v=7" alt="" aria-hidden="true"><h1>時間表</h1></div>
-    <span class="ac"><button id="stat" type="button" role="status" title="點擊立即同步">讀取中…</button><button id="acct" hidden>開啟同步</button></span>
-  </div>
-  <div class="bar-row">
     <div class="wk">
       <div class="wk-nav">
         <button class="ar" id="prev" aria-label="前一週">‹</button>
@@ -778,64 +834,44 @@ details[open] summary::before{content:'▾'}
       </div>
       <button id="now" hidden>回本週</button>
     </div>
-    <div class="tp">
-      <button class="go" id="copy">複製模板</button>
-      <button id="save">存成模板</button>
-    </div>
+    <span class="ac">
+      <button id="copy">複製模板</button>
+      <button id="stat" type="button" role="status" title="點擊立即同步">讀取中…</button>
+      <button id="gear" class="gear-btn" type="button" aria-label="設定、同步與備份" title="設定、模板、同步與備份">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.8"/><path d="M16.2 10a6.2 6.2 0 0 0-.1-1l1.7-1.3-1.5-2.6-2 .8a6.3 6.3 0 0 0-1.7-1L12.3 2.8H9.2L8.9 4.9a6.3 6.3 0 0 0-1.7 1l-2-.8-1.5 2.6L5.4 9a6.2 6.2 0 0 0 0 2l-1.7 1.3 1.5 2.6 2-.8a6.3 6.3 0 0 0 1.7 1l.3 2.1h3.1l.3-2.1a6.3 6.3 0 0 0 1.7-1l2 .8 1.5-2.6-1.7-1.3c.1-.3.1-.7.1-1z"/></svg>
+      </button>
+    </span>
   </div>
   <nav role="tablist">
     <button role="tab" data-tab="time">時間表<small id="n1">&nbsp;</small></button>
-    <button role="tab" data-tab="plan">讀書安排<small id="n2">&nbsp;</small></button>
-    <button role="tab" data-tab="sched">時間安排<small id="n2b">&nbsp;</small></button>
-    <button role="tab" data-tab="log">本週紀錄<small id="n3">&nbsp;</small></button>
-    <button role="tab" data-tab="stats">復盤統計<small id="n4">&nbsp;</small></button>
+    <button role="tab" data-tab="todo">待辦<small id="n2">&nbsp;</small></button>
+    <button role="tab" data-tab="review">復盤<small id="n3">&nbsp;</small></button>
   </nav>
 </div></header>
 
 <main><div class="in">
-  <div class="dl-bar" id="dlBar"></div>
+  <div class="dl-bar" id="dlBar" hidden></div>
   <div class="slp-bar" id="sleepBar" hidden></div>
   <div class="empty" id="empty" hidden><span>這週還沒填。</span><div class="sb"><button id="fillCls">填入預設課表</button><button class="go" id="copy2">複製模板</button></div></div>
 
   <section id="v-time">
     <div class="tools-wrap" id="tbWrap">
-      <div class="tools" id="tools"></div>
-      <div class="m-view" id="mView"></div>
-      <div class="tools-meta">
-        <span class="active-pill" id="hint"></span>
-        <span class="wk-trk-sum" id="trkSum"></span>
-      </div>
+      <div class="view-bar" id="viewBar"></div>
+      <div class="tools" id="tools" hidden></div>
     </div>
     <div class="grid-card"><div class="grid" id="grid"></div></div>
-    <div class="own-card">
-      <div class="own-mob-hd"><b>睡眠紅燈線 ＆ 自己的時間</b><small>每日獨立紀錄・與本週紀錄同步</small></div>
-      <div class="own-grid" id="ownGrid"></div>
-      <div class="own-legacy" id="ownLegacy" hidden><span>舊版整週備忘</span><input type="text" id="own" data-p="own"></div>
-    </div>
+    <div class="slp-quick" id="slpQuick"></div>
+    <div class="own-legacy" id="ownLegacy" hidden><span>舊版整週備忘</span><input type="text" id="own" data-p="own"></div>
   </section>
 
-  <section id="v-plan" hidden></section>
-  <section id="v-sched" hidden></section>
-  <section id="v-log" hidden><div class="dt" id="dt"></div><div class="days" id="days"></div></section>
-  <section id="v-stats" hidden></section>
-
-  <div class="foot-grid">
-    <section class="bk"><h2>同步</h2><div id="sync"></div></section>
-    <section class="bk">
-      <h2>設定與備份</h2>
-      <p class="hint" id="bkh"></p>
-      <div class="sb">
-        <button id="cfg">科目、時段與固定課表</button>
-        <button id="exp">下載備份</button>
-        <button id="imp">還原備份</button>
-        <input type="file" id="file" accept=".json,application/json" hidden>
-      </div>
-    </section>
-  </div>
+  <section id="v-todo" hidden></section>
+  <section id="v-review" hidden></section>
 </div></main>
 
+<input type="file" id="file" accept=".json,application/json" hidden>
 <div id="pop" role="dialog" aria-modal="false" aria-labelledby="popt" hidden></div>
 <div id="wkPop" role="dialog" aria-modal="false" aria-label="快速切換週次" hidden></div>
+<div id="helpPop" role="dialog" aria-modal="false" aria-label="操作說明" hidden></div>
 <dialog id="dc" aria-labelledby="dct"></dialog>
 <div id="toast" role="status" hidden><span></span><button>復原</button></div>
 
@@ -919,8 +955,9 @@ function up(d){
 }
 
 let docs={},week=monday(),tab='time',day=(new Date().getDay()+6)%7;
-let brush='edit',bslot='',baslot='',bfree='',ready=false,hist=[],future=[];
-let statsScope='week'; /* 'week' | 'all' — 預設看當週雙核心 KPI 與當週復盤 */
+let editMode=false,brush='edit',bslot='',baslot='',bfree='',ready=false,hist=[],future=[];
+let todoFilter='all',todoShowEmpty=false;
+let statsScope='week',foldOpen={log:false,study:false,att:false};
 let mobView=innerWidth<600?'3d':'7d',mobStart=Math.max(0,Math.min(4,day-1));
 
 const cfg=()=>docs.config?.subjects?docs.config:DEF;
@@ -1191,27 +1228,23 @@ function join(m){
   LS.set(OK,m.repo.toLowerCase());LS.set(BK,base);LS.set(GK,m);status();sync();
 }
 function status(){
-  if(full)say('無法儲存，請先備份','err');
-  else if(!me)say('只存在這台裝置','');
-  else if(!navigator.onLine)say('離線，稍後同步','');
+  if(full)say('無法儲存','err');
+  else if(!me)say('僅本機','');
+  else if(!navigator.onLine)say('離線','');
   else if(err)say('同步暫停','err');
   else if(busy&&!first||todo().length)say('同步中…','busy');
   else say('已同步','ok');
-  $('#stat').disabled=!me;
-  $('#acct').hidden=!!me;
-  $('#bkh').textContent=me?'GitHub 上已經有一份精簡壓縮備份。想多留一份時可以用。':'內容只存在這台裝置的這個瀏覽器，清除瀏覽資料會一起刪掉。';
-  const k=[me?.repo,err].join();if($('#sync').dataset.k===k)return;$('#sync').dataset.k=k;
-  $('#sync').innerHTML=me?`<p class="hint" style="margin:0 0 8px;overflow-wrap:anywhere">進度存在 <a href="https://github.com/${esc(me.repo)}" target="_blank" rel="noopener">${esc(me.repo)}</a></p>${err?`<p class="err" role="alert" style="margin:0 0 10px">${esc(err)}</p>`:''}
-   <div class="sb">${err?'<button data-sy="retry">再試一次</button><button data-sy="in">重新連接</button>':''}<button class="go" data-sy="code">連接其他裝置</button><a class="bt" href="https://github.com/${esc(me.repo)}/commits" target="_blank" rel="noopener">看歷史版本</a><button data-sy="out">中斷連接</button></div>`
-   :`<p class="hint">把進度存進你自己的 GitHub 私人 repository，手機和電腦就會自動同步。這台已經填的內容會一起帶上去。</p><button class="go" data-sy="in">連接 GitHub</button>`;
+  $('#stat').title=me?'點擊立即同步':'尚未連接 GitHub，點擊開啟設定';
+  $('#gear')?.classList.toggle('has-err',!!(err||full));
+  if(dc.open&&dc.dataset.kind==='gear')drawGearDlg();
 }
-$('#stat').onclick=()=>{if(!me)return;bad=false;err='';clearTimeout(pt);sync();toast('正在立即同步…')};
+$('#stat').onclick=()=>{if(!me)return openGearDlg();bad=false;err='';clearTimeout(pt);sync();toast('正在立即同步…')};
 addEventListener('beforeunload',e=>{if(me&&(busy||todo().length)){e.preventDefault();e.returnValue=''}});
 
 document.addEventListener('click',e=>{const a=e.target.closest('[data-sy]')?.dataset.sy;if(a==='in')joinDlg();if(a==='out')outDlg();if(a==='code')codeDlg();if(a==='retry'){bad=false;err='';sync()}});
-$('#acct').onclick=()=>joinDlg();
 const PRE='planner-link:';
 function joinDlg(){
+  dc.dataset.kind='join';
   const own=/^([\w-]+)\.github\.io$/.exec(location.hostname)?.[1]||'';
   const NEW='https://github.com/new?name=planner-data&visibility=private',TOK='https://github.com/settings/personal-access-tokens/new?name=planner&description=planner-data&expires_in=none&contents=write';
   dc.innerHTML=`<form id="sf" autocomplete="off"><h2 id="dct">連接 GitHub</h2>
@@ -1237,24 +1270,26 @@ function joinDlg(){
       m.repo=j.full_name||repo;await pull(m);$('#tk').value='';dc.close();join(m);toast('已連接，開始同步');
     }catch(x){msg(x.net||x.status||x.json||x.big?why(x).replace('，會自動重試',''):'沒有成功，請再試一次。')}
     on=false};
-  dc.showModal();
+  if(!dc.open)dc.showModal();
 }
 function codeDlg(){
+  dc.dataset.kind='code';
   const c=PRE+enc(JSON.stringify({r:me.repo,t:me.token}));
   dc.innerHTML=`<h2 id="dct">連接其他裝置</h2><ol><li>按「複製連線碼」，傳給自己（例如存在備忘錄，或用 AirDrop）。</li><li>在另一台打開這個網頁，按「開啟同步」，貼上連線碼。</li></ol><p class="err" style="margin:0 0 10px">連線碼等於這個 repository 的鑰匙。不要傳給別人，也不要放到 GitHub 上；用完就刪掉訊息。</p><input type="password" id="cc" readonly aria-label="連線碼" value="${esc(c)}"><div class="ft"><button data-x>關閉</button><button class="go" data-ok>複製連線碼</button></div>`;
-  dc.oninput=null;dc.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return dc.close();
+  dc.oninput=null;dc.onsubmit=null;dc.onclick=async e=>{const b=e.target.closest('button');if(!b)return;if('x'in b.dataset)return dc.close();
     try{await navigator.clipboard.writeText(c);b.textContent='已複製'}catch{const i=$('#cc');i.type='text';i.focus();i.select();b.textContent='請長按選取複製'}};
-  dc.showModal();
+  if(!dc.open)dc.showModal();
 }
 async function outDlg(){
+  dc.dataset.kind='out';
   if(todo().length&&!bad)await Promise.race([sync(),sleep(4000)]);
   const n=todo().length;
   dc.innerHTML=`<h2 id="dct">中斷連接</h2><p class="hint">這台裝置會停止同步，並刪除存在這裡的 Token。GitHub 上的進度不受影響。</p><label class="ck"><input type="checkbox" id="wipe">同時清除這台裝置上的內容</label>${n?`<p class="err">有 ${n} 份內容還沒同步到 GitHub，清除的話會遺失這些修改。</p>`:''}<div class="ft"><button data-x>取消</button><button class="go" data-ok>中斷連接</button></div>`;
-  dc.oninput=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=$('#wipe').checked;dc.close();if(!('ok'in b.dataset))return;
+  dc.oninput=null;dc.onsubmit=null;dc.onclick=e=>{const b=e.target.closest('button');if(!b)return;const w=$('#wipe').checked;dc.close();if(!('ok'in b.dataset))return;
     clearTimeout(pt);clearTimeout(rt);me=null;err='';bad=false;LS.del(GK);
     if(w){base={};LS.del(BK);LS.del(OK);docs={};hist=[];future=[];persist()}
     render();status();toast('已中斷連接')};
-  dc.showModal();
+  if(!dc.open)dc.showModal();
 }
 const wake=()=>{if(document.hidden)return;bad=false;sync()};
 addEventListener('online',()=>{status();sync()});addEventListener('offline',()=>status());addEventListener('focus',wake);
@@ -1342,8 +1377,11 @@ function daysDiff(iso){
   const[a,b,c]=iso.split('-').map(Number);
   return Math.round((new Date(a,b-1,c)-t0)/86400000);
 }
+function activeDeadlines(){return deadlines().filter(x=>!x.d&&x.date).sort((a,b)=>a.date.localeCompare(b.date))}
 function rDeadlines(){
-  const list=deadlines().filter(x=>!x.d&&x.date).sort((a,b)=>a.date.localeCompare(b.date));
+  const list=activeDeadlines(),bar=$('#dlBar');
+  if(!list.length){bar.hidden=true;bar.innerHTML='';return}
+  bar.hidden=false;
   const pills=list.slice(0,8).map(x=>{
     const df=daysDiff(x.date);
     const urg=df<=0?'urg-red':df<=3?'urg-amber':'urg-sky';
@@ -1351,14 +1389,15 @@ function rDeadlines(){
     const tag=x.kind==='exam'?'考試':'作業';
     return`<button class="dl-pill ${urg}" data-dl="${esc(x.id)}" title="點擊管理或標記完成（${esc(x.date)}）"><span class="tag">${tag}</span><span>${esc(x.title)}</span><b>${dd}</b></button>`;
   }).join('');
-  $('#dlBar').innerHTML=`<span class="dl-lbl">死線</span><div class="dl-list">${pills||'<span style="font-size:12px;color:var(--mute)">尚未設定考試或作業死線</span>'}<button class="dl-add" id="dlMgr">＋ 新增 / 管理</button></div>`;
+  bar.innerHTML=`<span class="dl-lbl">死線</span><div class="dl-list">${pills}<button class="dl-add" id="dlMgr">＋</button></div>`;
 }
 function openDeadlinesDlg(){
-  closePop();closeWkPop();
+  dc.dataset.kind='dl';
+  closePop();closeWkPop();closeHelpPop();
   let list=clone(deadlines());
   const saveCfg=()=>{
     docs.config={...cfg(),v:2,deadlines:list};
-    touch('config');rDeadlines();
+    touch('config');rDeadlines();if(tab==='time')rTools();
   };
   const draw=()=>{
     const sorted=[...list].sort((a,b)=>Number(!!a.d)-Number(!!b.d)||(a.date||'').localeCompare(b.date||''));
@@ -1422,20 +1461,15 @@ function studyStatsOf(wDoc){
   return{total:st.length,done,miss};
 }
 function counts(){
-  const w=W(),s=studyStatsOf(w),sl=new Set(slots().map(x=>x.id)),asl=new Set(actSlots().map(x=>x.id));
-  const it=Object.entries(w.plan).filter(([k])=>sl.has(k)).flatMap(e=>e[1]).filter(i=>i.x);
-  const ait=Object.entries(w.plan).filter(([k])=>asl.has(k)).flatMap(e=>e[1]).filter(i=>i.x);
-  const actCells=Object.values(w.cells||{}).filter(c=>c.o).length;
+  const w=W(),s=studyStatsOf(w),allSl=new Set(allSlots().map(x=>x.id));
+  const it=Object.entries(w.plan).filter(([k])=>allSl.has(k)).flatMap(e=>e[1]).filter(i=>i.x);
   const mn=Object.values(w.log).reduce((a,l)=>a+(+l.min||0),0);
-  $('#n1').textContent=s.total?`讀書 ${s.done}/${s.total}`:'未排';
-  $('#n2').textContent=it.length?`${it.filter(i=>i.d).length}/${it.length}`:'未填';
-  $('#n2b').textContent=ait.length?`${ait.filter(i=>i.d).length}/${ait.length}`:(actCells?`${actCells} 格`:'未填');
-  $('#n3').textContent=mn+' 分';
-  let totD=0,totM=0;
-  for(const wk of allWeeks()){const q=studyStatsOf(docs[key(wk)]);totD+=q.done;totM+=q.miss}
-  $('#n4').textContent=(totD+totM)?Math.round(totD/(totD+totM)*100)+'%':'–';
+  $('#n1').textContent=s.total?`${s.done}/${s.total}`:'未排';
+  $('#n2').textContent=it.length?`${it.filter(i=>i.d).length}/${it.length}`:'空白';
+  const jd=s.done+s.miss;
+  $('#n3').textContent=jd?Math.round(s.done/jd*100)+'%':(mn?mn+'分':'–');
 }
-/* ---------- 睡眠紅燈線（連兩天 >01:00 提前亮紅燈警報） ---------- */
+/* ---------- 睡眠紅燈線（平常隱藏，僅於黃燈或紅燈時亮起預警） ---------- */
 function evalSleep(wk){
   const L=docs[key(wk)]?.log||{};
   const prevL=docs[key(ymd(addD(wk,-7)))]?.log||{};
@@ -1474,25 +1508,22 @@ function evalSleep(wk){
 }
 function rSleepBar(){
   const el=$('#sleepBar');if(!el)return;
-  if(tab!=='time'&&tab!=='log'&&tab!=='stats'){el.hidden=true;return}
+  if(tab!=='time'&&tab!=='review'){el.hidden=true;return}
   const slp=evalSleep(week);
+  if(slp.status!=='red'&&slp.status!=='amber'){el.hidden=true;return}
   el.hidden=false;
-  el.className='slp-bar'+(slp.status==='red'?' s-red':slp.status==='amber'?' s-amber':slp.status==='ok'?' s-ok':'');
+  el.className='slp-bar '+(slp.status==='red'?'s-red':'s-amber');
   const wkTxt=slp.avgWake?` · 平均起床 <b>${slp.avgWake}</b>`:'';
   if(slp.status==='red'){
-    el.innerHTML=`<span>🚨</span><span><b>睡眠紅燈警報</b>：已連續 <b>${slp.maxStreak} 天</b>超過 01:00 才睡（${slp.streakDays}）— 崩盤前哨警報！今晚強制 00:30 前關燈，別等到期中考前才發現又翹了一堆課${wkTxt}</span>`;
-  }else if(slp.status==='amber'){
-    const why=slp.lateCnt?`${slp.lateCnt} 天過 01:00 才睡（再連 1 天就亮紅燈）`:`${slp.warnCnt} 天逼近 01:00 才睡`;
-    el.innerHTML=`<span>⚠️</span><span><b>睡眠黃燈注意</b>：本週已有 ${why}，今晚請守住 00:30 關燈線${wkTxt}</span>`;
-  }else if(slp.status==='ok'){
-    el.innerHTML=`<span>🌙</span><span><b>睡眠紅燈線正常</b>：本週已記錄 ${slp.recorded} 天（00:30 前關燈 ${slp.okCnt} 天${wkTxt}）</span>`;
+    el.innerHTML=`<span>🚨</span><span><b>睡眠紅燈警報</b>：已連續 <b>${slp.maxStreak} 天</b>超過 01:00 才睡（${slp.streakDays}）— 今晚強制 00:30 前關燈止損${wkTxt}</span>`;
   }else{
-    el.innerHTML=`<span>🌙</span><span><b>睡眠紅燈線</b>：每日於下方「睡眠 &amp; 自己」或「本週紀錄」記下昨晚關燈與今日起床時間（連續 2 天過 01:00 自動亮紅燈警報）。</span>`;
+    const why=slp.lateCnt?`${slp.lateCnt} 天過 01:00 才睡（再連 1 天亮紅燈）`:`${slp.warnCnt} 天逼近 01:00 才睡`;
+    el.innerHTML=`<span>⚠️</span><span><b>睡眠黃燈注意</b>：本週已有 ${why}，今晚守住 00:30 關燈線${wkTxt}</span>`;
   }
 }
 function slpMiniHtml(i,l){
   const bo=l?.bo||'',wu=l?.wu||'';
-  return`<div class="slp-mini" title="睡眠紅燈線：記錄昨晚關燈與今日起床時間">
+  return`<div class="slp-mini" title="昨晚關燈時間與今日起床時間（連 2 天 >01:00 亮紅燈）">
     <div class="slp-btns">
       <button type="button" data-bo="ok" data-day="${i}" aria-pressed="${bo==='ok'}" title="昨晚 00:30 前關燈">≤00:30</button>
       <button type="button" data-bo="warn" data-day="${i}" aria-pressed="${bo==='warn'}" title="昨晚 00:30–01:00 關燈">~01:00</button>
@@ -1507,19 +1538,21 @@ function setSleepBo(i,val){
   const pk=packLog(l);
   if(pk)w.log[i]=pk;else delete w.log[i];
   commit();rSleepBar();
-  if(tab==='time')rOwn();else if(tab==='log')rLog();else if(tab==='stats')rStats();
+  if(tab==='time')rSlpQuick();else if(tab==='review')rReview();
   growAll();counts();
   const slp=evalSleep(week);
   if(l.bo==='late'&&slp.maxStreak>=2)toast(`🚨 睡眠紅燈警報：已連續 ${slp.maxStreak} 天超過 01:00 才睡！`);
 }
 
 function render(){
+  const isEmpty=!filled(W());
   $('#range').textContent=rng(week);$('#now').hidden=week===monday();
-  $('main').inert=!ready;$('#copy').disabled=$('#save').disabled=!ready;
-  $('#empty').hidden=!(ready&&!filled(W()));
+  $('main').inert=!ready;
+  $('#copy').hidden=isEmpty;$('#copy').disabled=!ready;
+  $('#empty').hidden=!(ready&&isEmpty);
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  for(const t of['time','plan','sched','log','stats'])$('#v-'+t).hidden=t!==tab;
-  rDeadlines();rSleepBar();counts();({time:rTime,plan:rPlan,sched:rSched,log:rLog,stats:rStats})[tab]();growAll();
+  for(const t of['time','todo','review'])$('#v-'+t).hidden=t!==tab;
+  rDeadlines();rSleepBar();counts();({time:rTime,todo:rTodo,review:rReview})[tab]();growAll();
   if(tab==='time')requestAnimationFrame(syncStickyTop);
 }
 function topQuickSlots(isAct){
@@ -1534,6 +1567,31 @@ function topQuickSlots(isAct){
   return out;
 }
 function rTools(){
+  const ICO_BACK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.5"/><path d="M9.5 5L4.5 10L9.5 15"/></svg>';
+  const ICO_FWD='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10H15.5"/><path d="M10.5 5L15.5 10L10.5 15"/></svg>';
+  const vd=visibleDays(),s=studyStatsOf(W());
+  const allMiss=Object.values(W().cells||{}).filter(c=>c.m&&!c.d).length;
+  const noDl=activeDeadlines().length===0;
+  const showHist=editMode||hist.length>0||future.length>0;
+
+  $('#viewBar').innerHTML=`
+    <button id="toggleEdit" class="edit-toggle ${editMode?'go':''}" aria-pressed="${editMode}">${editMode?'✓ 完成排課':'排課表'}</button>
+    ${noDl?'<button class="dl-mini" id="dlMgr">＋ 死線</button>':''}
+    <div class="m-view">
+      <div class="seg-m"><button data-mv="3d" aria-pressed="${mobView==='3d'}">3 日</button><button data-mv="7d" aria-pressed="${mobView==='7d'}">整週</button></div>
+      ${mobView==='3d'?`<div class="m-shift"><button data-ms="-1" ${mobStart<=0?'disabled':''} aria-label="前移">‹</button><span>週${DN[vd[0]]}–${DN[vd[vd.length-1]]}</span><button data-ms="1" ${mobStart>=4?'disabled':''} aria-label="後移">›</button></div>`:''}
+    </div>
+    <div class="view-bar-r">
+      ${s.total?`<span class="badge-ok">✓ ${s.done}/${s.total}</span>`:''}
+      ${allMiss?`<span class="badge-miss">✕ ${allMiss}</span>`:''}
+      ${showHist?`<button id="undo" class="hist-btn" aria-label="返回上一步" title="返回上一步 (Ctrl+Z)" ${hist.length?'':'disabled'}>${ICO_BACK}</button><button id="redo" class="hist-btn" aria-label="往前重做" title="往前重做 (Ctrl+Shift+Z)" ${future.length?'':'disabled'}>${ICO_FWD}</button>`:''}
+      <button id="helpBtn" class="ico-btn" type="button" aria-label="操作說明" title="操作說明">?</button>
+    </div>`;
+
+  const tb=$('#tools');
+  tb.hidden=!editMode;
+  if(!editMode){tb.innerHTML='';return}
+
   const B=[
     ['edit','編輯','','','1'],
     ['c','上課','b-c','<span class="dot dot-c"></span>','2'],
@@ -1543,33 +1601,11 @@ function rTools(){
     ['miss','沒照進度','b-miss','<span class="dot dot-miss"></span>','6'],
     ['x','擦掉','','','7'],
   ];
-  const ICO_BACK='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10H4.5"/><path d="M9.5 5L4.5 10L9.5 15"/></svg>';
-  const ICO_FWD='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10H15.5"/><path d="M10.5 5L15.5 10L10.5 15"/></svg>';
   const qStudy=brush==='r'?topQuickSlots(false):[];
   const qAct=brush==='o'?topQuickSlots(true):[];
-  $('#tools').innerHTML=`<div class="tools-grp">${B.map(([k,n,c,ic,hk])=>`<button data-b="${k}" class="${c}" aria-pressed="${brush===k}" title="快捷鍵 ${hk}">${ic}${n}</button>`).join('')}</div>`
+  tb.innerHTML=`<div class="tools-grp">${B.map(([k,n,c,ic,hk])=>`<button data-b="${k}" class="${c}" aria-pressed="${brush===k}" title="快捷鍵 ${hk}">${ic}${n}</button>`).join('')}</div>`
    +(brush==='r'?`<span class="tools-sep"></span><div class="q-chips">${qStudy.map(s=>`<button data-qs="${s.id}" aria-pressed="${bslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="bslot" aria-label="讀哪一科"><option value="">全部科目…</option>${slots().map(s=>`<option value="${s.id}" ${s.id===bslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select>`:'')
-   +(brush==='o'?`<span class="tools-sep"></span><div class="q-chips act">${qAct.map(s=>`<button data-qas="${s.id}" aria-pressed="${baslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="baslot" aria-label="時間安排分類"><option value="">不分類</option>${actSlots().map(s=>`<option value="${s.id}" ${s.id===baslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select><input type="text" id="bfree" aria-label="事件備註" placeholder="備註文字（選填）" maxlength="40" value="${esc(bfree)}">`:'')
-   +`<div class="tools-right"><button id="undo" class="hist-btn" aria-label="返回上一步" title="返回上一步 (Ctrl+Z)" ${hist.length?'':'disabled'}>${ICO_BACK}</button><button id="redo" class="hist-btn" aria-label="往前重做" title="往前重做 (Ctrl+Shift+Z)" ${future.length?'':'disabled'}>${ICO_FWD}</button></div>`;
-
-  const vd=visibleDays();
-  $('#mView').innerHTML=`<div class="seg-m"><button data-mv="3d" aria-pressed="${mobView==='3d'}">3 日</button><button data-mv="7d" aria-pressed="${mobView==='7d'}">整週</button></div>`
-    +(mobView==='3d'?`<div class="m-shift"><button data-ms="-1" ${mobStart<=0?'disabled':''} aria-label="前移">‹</button><span>週${DN[vd[0]]}–週${DN[vd[vd.length-1]]}</span><button data-ms="1" ${mobStart>=4?'disabled':''} aria-label="後移">›</button></div>`:'');
-
-  const slName=brush==='r'&&bslot?`（${slotOf(bslot)?.n||''}）`:brush==='o'&&baslot?`（${slotOf(baslot)?.n||''}）`:'';
-  const hintMap={
-    edit:'編輯模式：點格子編輯（合併格可改整段）・拖曳卡片下緣可拉長／縮短・滑過右上角一鍵 ✓ / ✕',
-    c:'上課筆刷：拖曳連續塗色或取消・雙擊格子可編輯',
-    r:`讀書筆刷${slName}：點上方常用科快速切換・拖曳連續塗色・雙擊可編輯`,
-    o:`時間安排筆刷${slName}：選分類或輸入備註後拖曳填入・雙擊可編輯`,
-    ok:'照進度筆刷（✓）：點擊或拖曳標記已完成／照進度執行',
-    miss:'沒照進度筆刷（✕）：點擊或拖曳標記未照原進度執行',
-    x:'橡皮擦：點擊或按住拖曳連續清除格子',
-  };
-  $('#hint').textContent=hintMap[brush];
-  const s=studyStatsOf(W());
-  const allMiss=Object.values(W().cells||{}).filter(c=>c.m&&!c.d).length;
-  $('#trkSum').innerHTML=(s.done||allMiss)?`${s.total?`<span class="badge-ok">✓ 讀書 ${s.done}/${s.total}</span>`:''}${allMiss?`<span class="badge-miss">✕ 沒照進度 ${allMiss} 格</span>`:''}`:'數字鍵 1–7 可快速切換工具';
+   +(brush==='o'?`<span class="tools-sep"></span><div class="q-chips act">${qAct.map(s=>`<button data-qas="${s.id}" aria-pressed="${baslot===s.id}">${esc(s.n)}</button>`).join('')}</div><select id="baslot" aria-label="時間安排分類"><option value="">不分類</option>${actSlots().map(s=>`<option value="${s.id}" ${s.id===baslot?'selected':''}>${esc(s.n)}</option>`).join('')}</select><input type="text" id="bfree" aria-label="事件備註" placeholder="備註文字（選填）" maxlength="40" value="${esc(bfree)}">`:'');
 }
 function rGrid(){
   const w=W(),R=cfg().rows,t=ymd(new Date()),days=visibleDays();
@@ -1630,63 +1666,112 @@ function cell(r,i,c,f){
   }
   return`<button class="${cls}" data-c="${k}" aria-label="週${DN[i]} ${esc(r.n)} ${kindTxt} ${esc(s?.n||'')} ${esc(c?.t||'')}${stTxt}">${inner}</button>`;
 }
-function rOwn(){
-  const w=W(),L=w.log||{},t=ymd(new Date());
-  $('#ownGrid').innerHTML='<div class="own-gutter" title="每日睡眠紅燈線與自己的時間（與本週紀錄同步）"><span>睡眠 &amp;</span><span>自己</span></div>'+[...DN].map((d,i)=>{
-    const a=addD(week,i),isTd=ymd(a)===t;
-    return`<div class="own-cell ${isTd?'is-today':''}"><label class="own-cell-hd" for="own-${i}"><span>週${d}</span><span>${md(a)}</span></label>${slpMiniHtml(i,L[i])}<textarea id="own-${i}" rows="2" data-p="log.${i}.own" aria-label="週${d} 自己的時間" placeholder="自己的時間／備忘…">${esc(L[i]?.own||'')}</textarea></div>`;
-  }).join('');
+function rSlpQuick(){
+  const w=W(),L=w.log||{},qd=week===monday()?(new Date().getDay()+6)%7:day;
+  const l=L[qd]||{},bo=l.bo||'',wu=l.wu||'';
+  $('#slpQuick').innerHTML=`
+    <div class="slp-q-main">
+      <span class="slp-q-title">🌙 記錄昨晚<small>週${DN[qd]} ${md(addD(week,qd))}</small></span>
+      <div class="slp-q-btns">
+        <button type="button" data-bo="ok" data-day="${qd}" aria-pressed="${bo==='ok'}" title="昨晚 00:30 前關燈">≤00:30</button>
+        <button type="button" data-bo="warn" data-day="${qd}" aria-pressed="${bo==='warn'}" title="昨晚 00:30–01:00 關燈">~01:00</button>
+        <button type="button" data-bo="late" data-day="${qd}" aria-pressed="${bo==='late'}" title="昨晚過 01:00 才睡（連 2 天亮紅燈）">&gt;01:00</button>
+      </div>
+      <label class="slp-q-wu"><span>起床</span><input type="time" data-p="log.${qd}.wu" aria-label="週${DN[qd]} 起床時間" value="${esc(wu)}"></label>
+      <span class="slp-q-tip">連 2 天 &gt;01:00 亮紅燈</span>
+    </div>
+    <div class="slp-q-note">
+      <input type="text" data-p="log.${qd}.own" aria-label="週${DN[qd]} 自己的時間" placeholder="週${DN[qd]} 自己的時間／簡短備忘…" value="${esc(l.own||'')}">
+      <button type="button" class="slp-q-link" data-open-log>整週睡眠與紀錄 →</button>
+    </div>`;
   $('#ownLegacy').hidden=!w.own;
   $('#own').value=w.own||'';
 }
-function rTime(){rTools();rGrid();rOwn()}
+function rTime(){rTools();rGrid();rSlpQuick()}
 
-function rPlanList(el,groups){
-  const w=W(),n={};Object.values(w.cells).forEach(c=>{if(c.s)n[c.s]=(n[c.s]||0)+1});
-  return groups.map(s=>`<div class="sub-card"><div class="sub">${[1,2,3].map(k=>{const id=s.id+'_'+k;
-   return`<div class="slot"><div class="slot-hd"><h3>${esc(s.n)}${k}${n[id]?`<small>排 ${n[id]} 格</small>`:''}</h3></div><div>${(w.plan[id]||[]).map(i=>`<div class="it ${i.d?'d':''}" data-i="${id}|${esc(i.id)}"><input type="checkbox" aria-label="完成" ${i.d?'checked':''}><textarea rows="1" aria-label="${esc(s.n)}${k} 內容">${esc(i.x)}</textarea><button data-del aria-label="刪除">×</button></div>`).join('')}<button class="add" data-add="${id}">＋ 新增項目</button></div></div>`}).join('')}</div></div>`).join('');
-}
-function rPlan(){
-  $('#v-plan').innerHTML=rPlanList('#v-plan',cfg().subjects);
-}
-function rSched(){
-  const w=W(),acts=actList(),catCnt={},catNotes={};
+function rTodo(){
+  const w=W(),n={};
+  Object.values(w.cells||{}).forEach(c=>{if(c.s)n[c.s]=(n[c.s]||0)+1});
+  const acts=actList(),catCnt={},catNotes={};
   for(const c of Object.values(w.cells||{})){
     if(!c.o)continue;
-    const aid=groupIdOf(c.s);
-    const a=acts.find(x=>x.id===aid);
-    const lbl=a?a.n:'未分類';
+    const aid=groupIdOf(c.s),a=acts.find(x=>x.id===aid),lbl=a?a.n:'未分類';
     catCnt[lbl]=(catCnt[lbl]||0)+1;
-    if(c.t){(catNotes[lbl]??=new Set()).add(c.t)}
+    if(c.t)(catNotes[lbl]??=new Set()).add(c.t);
   }
   const pills=Object.entries(catCnt).sort((a,b)=>b[1]-a[1]).map(([lbl,cnt])=>{
     const notes=[...(catNotes[lbl]||[])].slice(0,3).join('、');
     return`<span class="sched-pill" title="${esc(notes||lbl)}"><span>${esc(lbl)}</span><small>${cnt} 格${notes?' · '+esc(notes):''}</small></span>`;
   }).join('');
-  $('#v-sched').innerHTML=`<div class="sched-sum"><b>本週時間安排</b>${pills||'<span style="color:var(--mute)">本週尚未在時間表排入橘色安排格</span>'}</div>`+rPlanList('#v-sched',acts);
+
+  const buildCards=(groups,isAct)=>{
+    let html='',hiddenCnt=0;
+    for(const s of groups){
+      const allS=[1,2,3].map(k=>({k,id:s.id+'_'+k,items:w.plan[s.id+'_'+k]||[],cnt:n[s.id+'_'+k]||0}));
+      const activeS=allS.filter(x=>x.items.length>0||x.cnt>0);
+      if(!todoShowEmpty&&!activeS.length){hiddenCnt++;continue}
+      const showS=todoShowEmpty?allS:activeS;
+      const hiddenS=todoShowEmpty?[]:allS.filter(x=>!activeS.includes(x));
+      html+=`<div class="sub-card">
+        <div class="sub-card-hd"><b style="font-size:13.5px">${esc(s.n)}</b><span class="sub-card-tag ${isAct?'act':'std'}">${isAct?'時間安排':'讀書安排'}</span></div>
+        <div class="sub">${showS.map(x=>`<div class="slot"><div class="slot-hd"><h3>${esc(s.n)}${x.k}${x.cnt?`<small>排 ${x.cnt} 格</small>`:''}</h3></div><div>${x.items.map(i=>`<div class="it ${i.d?'d':''}" data-i="${x.id}|${esc(i.id)}"><input type="checkbox" aria-label="完成" ${i.d?'checked':''}><textarea rows="1" aria-label="${esc(s.n)}${x.k} 內容">${esc(i.x)}</textarea><button data-del aria-label="刪除">×</button></div>`).join('')}<button class="add" data-add="${x.id}">＋ 新增項目</button></div></div>`).join('')}</div>
+        ${hiddenS.length?`<div class="slot-more">${hiddenS.map(x=>`<button type="button" data-add="${x.id}">＋ 新增 ${esc(s.n)}${x.k}</button>`).join('')}</div>`:''}
+      </div>`;
+    }
+    return{html,hiddenCnt};
+  };
+
+  const stdRes=todoFilter==='act'?{html:'',hiddenCnt:0}:buildCards(cfg().subjects,false);
+  const actRes=todoFilter==='study'?{html:'',hiddenCnt:0}:buildCards(acts,true);
+  const totalHidden=stdRes.hiddenCnt+actRes.hiddenCnt;
+  const bodyHtml=stdRes.html+actRes.html;
+  const quickOpts=`<option value="">＋ 新增到其他科目／分類…</option>`
+    +`<optgroup label="讀書科目">${slots().map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</optgroup>`
+    +`<optgroup label="時間安排">${actSlots().map(s=>`<option value="${s.id}">${esc(s.n)}</option>`).join('')}</optgroup>`;
+
+  $('#v-todo').innerHTML=`
+    <div class="todo-top">
+      <div class="st-seg">
+        <button data-tf="all" aria-pressed="${todoFilter==='all'}">全部</button>
+        <button data-tf="study" aria-pressed="${todoFilter==='study'}">讀書</button>
+        <button data-tf="act" aria-pressed="${todoFilter==='act'}">時間安排</button>
+      </div>
+      <div class="todo-add-bar">
+        <select id="todoQuickAdd" aria-label="快速新增項目到指定科目或分類">${quickOpts}</select>
+        ${totalHidden||todoShowEmpty?`<button data-te="${todoShowEmpty?0:1}">${todoShowEmpty?'只看有內容':`顯示空白（+${totalHidden}）`}</button>`:''}
+      </div>
+    </div>
+    ${todoFilter!=='study'&&pills?`<div class="sched-sum"><b>本週安排</b>${pills}</div>`:''}
+    ${bodyHtml||`<div class="sub-card" style="text-align:center;padding:24px 16px"><p class="hint" style="margin:0 0 10px">這週還沒有待辦項目，從上方選單挑一個科目就能開始新增。</p><button data-te="1">展開全部科目</button></div>`}`;
 }
 function rDt(){
+  const dt=$('#dt');if(!dt)return;
   const L=W().log,m=[...DN].map((d,i)=>+L[i]?.min||0),mx=Math.max(60,...m);
-  $('#dt').innerHTML=[...DN].map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}" aria-label="週${d} ${m[i]} 分鐘"><span class="bar"><i style="height:${m[i]/mx*100}%"></i></span><small>${m[i]||'–'}</small><span>${d}</span></button>`).join('');
+  dt.innerHTML=[...DN].map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}" aria-label="週${d} ${m[i]} 分鐘"><span class="bar"><i style="height:${m[i]/mx*100}%"></i></span><small>${m[i]||'–'}</small><span>${d}</span></button>`).join('');
 }
-function rLog(){
-  rDt();const L=W().log;
+function logInnerHtml(){
+  const L=W().log;
   const ta=(i,k,n)=>`<textarea rows="2" data-p="log.${i}.${k}" aria-label="週${DN[i]} ${n}">${esc(L[i]?.[k])}</textarea>`;
-  $('#days').innerHTML=[...DN].map((d,i)=>`<div class="day ${i===day?'on':''}" data-day="${i}"><h2><span>週${d} ${md(addD(week,i))}</span></h2>
-    <div class="f"><b>睡眠紅燈線（昨晚關燈／今日起床）</b>${slpMiniHtml(i,L[i])}</div>
+  return`<div class="dt" id="dt"></div><div class="days" id="days">${[...DN].map((d,i)=>`<div class="day ${i===day?'on':''}" data-day="${i}"><h2><span>週${d} ${md(addD(week,i))}</span></h2>
+    <div class="f"><b>睡眠紅燈線（連 2 天 &gt;01:00 亮紅燈）</b>${slpMiniHtml(i,L[i])}</div>
     <div class="f"><div class="ln"><b>預定</b><button data-fill="${i}">從時間表帶入</button></div>${ta(i,'plan','預定')}</div>
     <div class="f"><div class="ln"><b>實際</b><button data-est="${i}" title="依當天已完成的讀書格數 × 60 分鐘估算">依完成格估算</button></div><div class="mn"><input type="number" inputmode="numeric" min="0" max="1440" data-p="log.${i}.min" aria-label="週${d} 實際分鐘" value="${L[i]?.min||''}"><span>分鐘</span><button data-m="${i}|10">+10</button><button data-m="${i}|30">+30</button></div>${ta(i,'act','實際')}</div>
     <div class="f"><b>學習狀態</b><div class="st">${STATES.map((s,j)=>`<button data-s="${i}|${j+1}" aria-pressed="${L[i]?.st===j+1}">${s}</button>`).join('')}</div>${ta(i,'note','學習狀態備註')}</div>
     <div class="f"><b>下一步</b>${ta(i,'next','下一步')}</div>
-    <div class="f"><b>自己的時間</b>${ta(i,'own','自己的時間')}</div></div>`).join('');
+    <div class="f"><b>自己的時間</b>${ta(i,'own','自己的時間')}</div></div>`).join('')}</div>`;
+}
+function rLog(){
+  const el=$('#logBody');if(!el)return;
+  el.innerHTML=logInnerHtml();
+  rDt();growAll();
 }
 
-/* ---------- 復盤統計分頁（雙核心 KPI ＋ 當週復盤與建議 ＋ 細項分析） ---------- */
+/* ---------- 復盤分頁（第一屏只顯示結論與雙 KPI ＋ 依當日進度校正警報 ＋ 明細與每日紀錄收合） ---------- */
 function isConcreteDeliverable(c){
   const t=String(c?.t||'').trim();
   return t.length>=2&&!/^(去)?圖書館$|^自習$|^讀書$|^複習$/.test(t);
 }
-function rStats(){
+function rReview(){
   const wks=allWeeks();
   const targetWks=statsScope==='week'?[week]:(wks.length?wks:[week]);
   const R=cfg().rows,subjs=cfg().subjects,acts=actList();
@@ -1771,12 +1856,17 @@ function rStats(){
     return`<span class="cap-pill ${cls}" title="${esc(x.n)} 整學期（${semWks.length} 週）出席 ${x.ok} 節、翹課 ${x.miss} 節（上限 3 節）">${esc(shortCourse(x.n))} 翹 ${x.miss}/3${x.miss>3?' !':''}</span>`;
   }).join('');
 
-  /* 核心 KPI 2：四門主科自習達成率 ≥ 85%（每週 27 格至少實拿 23 格） */
+  /* 核心 KPI 2：四門主科自習達成率 ≥ 85%（依進行天數校正進度，避免週一剛開週就誤亮紅燈） */
   const mainStdTotal=mainStdOk+mainStdMiss+mainStdTodo;
   const mainStdJudged=mainStdOk+mainStdMiss;
   const mainStdRate=mainStdJudged?Math.round(mainStdOk/mainStdJudged*100):null;
-  const wkSlotTarget=23*targetWks.length,wkSlotPlan=27*targetWks.length;
-  const mainStdPass=mainStdRate!==null&&mainStdRate>=85&&mainStdOk>=wkSlotTarget;
+  const curMon=monday();
+  const isFutureWk=statsScope==='week'&&week>curMon;
+  const isOngoingWk=statsScope==='week'&&week===curMon;
+  const elapsedDays=isOngoingWk?((new Date().getDay()+6)%7+1):7;
+  const wkSlotTarget=23*targetWks.length;
+  const paceTarget=isOngoingWk?Math.max(1,Math.round(23*elapsedDays/7)):wkSlotTarget;
+  const mainStdPass=mainStdRate!==null&&mainStdRate>=85&&mainStdOk>=(isOngoingWk?paceTarget:wkSlotTarget);
   const specPct=mainStdTotal?Math.round(mainStdSpec/mainStdTotal*100):0;
   const avgMainOk=(mainStdOk/targetWks.length).toFixed(1);
 
@@ -1801,7 +1891,7 @@ function rStats(){
     actions.push(`<b>守住最後防線</b>：${nearCapCourses.map(x=>shortCourse(x.n)).join('、')} 不可再缺席任何一節正課。`);
   }
 
-  const slotGap=wkSlotTarget-mainStdOk;
+  const slotGap=(isOngoingWk?paceTarget:wkSlotTarget)-mainStdOk;
   const mainSubjList=Object.values(subjMap).filter(s=>s.main).map(s=>{
     const tot=s.ok+s.miss+s.todo,jd=s.ok+s.miss;
     return{...s,tot,jd,pct:jd?Math.round(s.ok/jd*100):null};
@@ -1809,64 +1899,72 @@ function rStats(){
   const weakestSubj=[...mainSubjList].sort((a,b)=>(a.pct??-1)-(b.pct??-1)||a.ok-b.ok)[0];
   if(mainStdTotal){
     const rateTxt=mainStdRate!==null?`${mainStdRate}%`:'尚無判定';
-    const gapTxt=slotGap>0?`距目標還差 <b>${slotGap} 格</b>`:`已超額達標（+${-slotGap} 格）`;
-    findings.push(`<b>四門主科自習 ${rateTxt}（實拿 ${mainStdOk}/${wkSlotTarget} 格目標）</b>：已判定 ${mainStdJudged} 格、沒照進度 ${mainStdMiss} 格、待驗收 ${mainStdTodo} 格，${gapTxt}。`);
-    if(weakestSubj&&weakestSubj.tot>0&&(weakestSubj.pct===null||weakestSubj.pct<85)){
-      actions.push(`<b>優先補救「${esc(weakestSubj.n)}」</b>：目前實拿 ${weakestSubj.ok} 格（達成率 ${weakestSubj.pct===null?'未判定':weakestSubj.pct+'%'}），下週優先把該科排進黃金時段。`);
+    const refLbl=isOngoingWk?`截至週${DN[elapsedDays-1]} 應達約 ${paceTarget} 格`:`週目標 ${wkSlotTarget} 格`;
+    const gapTxt=isFutureWk?'尚未開始執行':slotGap>0?`距進度還差 <b>${slotGap} 格</b>`:`進度達標（+${-slotGap} 格）`;
+    findings.push(`<b>四門主科自習 ${rateTxt}（實拿 ${mainStdOk} 格 · ${refLbl}）</b>：已判定 ${mainStdJudged} 格、沒照 ${mainStdMiss} 格、待驗收 ${mainStdTodo} 格，${gapTxt}。`);
+    if(weakestSubj&&weakestSubj.jd>0&&weakestSubj.pct<85){
+      actions.push(`<b>優先補救「${esc(weakestSubj.n)}」</b>：目前實拿 ${weakestSubj.ok} 格（達成率 ${weakestSubj.pct}%），優先把該科排進黃金時段。`);
     }
-  }else{
+  }else if(!isFutureWk){
     findings.push(`<b>四門主科尚未排定自習格</b>：建議每週規劃 27 格主科自習，實拿至少 23 格。`);
     actions.push(`<b>先排滿 27 格主科骨架</b>：將材、電、結、日優先排入高效時段，並寫明每格驗收題號。`);
   }
 
   const unspecCnt=mainStdTotal-mainStdSpec;
   if(mainStdTotal>0&&specPct<85){
-    findings.push(`<b>題目驗收具體度偏低（${specPct}%）</b>：仍有 <b>${unspecCnt} 格</b>主科自習沒寫具體章節／題號，容易落入坐著發呆的偽勤奮。`);
-    actions.push(`<b>全面落實「題目驗收制」</b>：雙擊空白備註格用快捷模板補上「Ch. 習題 #1–4」等產出指標，沒算完一律誠實打紅叉 ✕。`);
+    findings.push(`<b>題目驗收具體度偏低（${specPct}%）</b>：仍有 <b>${unspecCnt} 格</b>主科自習沒寫具體章節／題號。`);
+    actions.push(`<b>落實「題目驗收制」</b>：點空白備註格用快捷模板補上「Ch. 習題 #1–4」，沒算完誠實打紅叉 ✕。`);
   }else if(mainStdTotal>0){
     findings.push(`<b>題目驗收執行佳（${specPct}%）</b>：絕大多數主科自習都有明確章節或題目產出目標。`);
   }
 
   if(zArr.length>=2){
     const bestZ=zArr[0],worstZ=zArr[zArr.length-1];
-    findings.push(`<b>時段效率落差明顯</b>：黃金時段 <b>${bestZ.n}</b>（${bestZ.pct}%）vs 最常失守 <b>${worstZ.n}</b>（${worstZ.pct}%）。`);
+    findings.push(`<b>時段效率落差</b>：黃金時段 <b>${bestZ.n}</b>（${bestZ.pct}%）vs 最常失守 <b>${worstZ.n}</b>（${worstZ.pct}%）。`);
     if(worstZ.pct<65){
-      actions.push(`<b>止血易失守時段</b>：減少在 <b>${worstZ.n}</b> 排硬核工科計算，改移至 <b>${bestZ.n}</b> 提升實拿格數。`);
+      actions.push(`<b>止血易失守時段</b>：減少在 <b>${worstZ.n}</b> 排硬核計算，改移至 <b>${bestZ.n}</b> 提升實拿格數。`);
     }
   }
 
   if(statsScope==='week'){
     if(slp.status==='red'){
-      findings.push(`<b>睡眠紅燈已亮（連 ${slp.maxStreak} 天 &gt;01:00）</b>：${slp.streakDays} 連續晚睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}，是翹課與隔天崩盤的頭號警訊。`);
-      actions.unshift(`<b>今晚 00:30 強制關燈斷電</b>：連續晚睡已觸發紅燈，把 23:00 後進度果斷止損，先救回隔天上午精神與出席率。`);
+      findings.push(`<b>睡眠紅燈已亮（連 ${slp.maxStreak} 天 &gt;01:00）</b>：${slp.streakDays} 連續晚睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
+      actions.unshift(`<b>今晚 00:30 強制關燈斷電</b>：連續晚睡已觸發紅燈，把 23:00 後進度果斷止損，先救回隔天出席率。`);
     }else if(slp.status==='amber'){
       findings.push(`<b>睡眠逼近紅燈線</b>：本週已有 ${slp.lateCnt?`${slp.lateCnt} 天過 01:00`:`${slp.warnCnt} 天 ~01:00`} 才睡${slp.avgWake?`，平均起床 ${slp.avgWake}`:''}。`);
       actions.push(`<b>守住 00:30 關燈線</b>：避免連兩天晚睡觸發崩盤連鎖反應。`);
-    }else if(slp.status==='none'){
-      actions.push(`<b>開始每日打卡「睡眠紅燈線」</b>：在時間表下方點選昨晚是否 00:30 前關燈與起床時間，提前 3 天預警崩盤。`);
     }
   }
   if(!actions.length){
-    actions.push(`<b>雙核心 KPI 穩定推進</b>：維持 00:30 關燈節奏與題目驗收標準，把剩餘格數集中火力攻克近期考試與作業死線。`);
+    actions.push(`<b>雙核心 KPI 穩定推進</b>：維持 00:30 關燈節奏與題目驗收標準，把剩餘格數集中火力攻克近期死線。`);
   }
 
+  /* 修正紅色警報條件：未來週／本週剛開跑未判定不誤報紅燈，依已過天數進度判定 */
   let verdictCls='',verdictTxt='';
-  if(statsScope==='week'&&slp.status==='red'){
+  const redAtt=mainAttJudged>=2&&mainAttRate<80;
+  const redStdRate=mainStdJudged>=3&&mainStdRate<70;
+  const redPace=isOngoingWk?(elapsedDays>=5&&paceTarget-mainStdOk>=6):(!isFutureWk&&(mainStdJudged>0||mainClsMiss>0)&&(wkSlotTarget-mainStdOk>=8));
+
+  if(isFutureWk){
+    verdictTxt=`📅 尚未進入本週（${rng(week)} 排程預覽）：已排四門主科自習 ${mainStdTotal} 格、課堂 ${mainAttJudged} 節，開週後再逐格驗收。`;
+  }else if(statsScope==='week'&&slp.status==='red'){
     verdictCls='v-red';
-    verdictTxt=`🚨 睡眠紅燈已連續 ${slp.maxStreak} 天亮起，加上主科自習 ${mainStdRate===null?'尚未判定':mainStdRate+'%（'+mainStdOk+'/23格）'}、出席 ${mainAttRate===null?'未計':mainAttRate+'%'} — 立刻止損晚睡，今晚 00:30 關燈是本週第一優先！`;
+    verdictTxt=`🚨 睡眠紅燈已連續 ${slp.maxStreak} 天亮起，加上主科自習 ${mainStdRate===null?'尚未判定':mainStdRate+'%（'+mainStdOk+' 格）'}、出席 ${mainAttRate===null?'未計':mainAttRate+'%'} — 今晚 00:30 關燈止損是第一優先！`;
+  }else if(isOngoingWk&&mainStdJudged===0&&!redAtt){
+    verdictTxt=`📅 本週進行中（第 ${elapsedDays}/7 天，截至今日應達約 ${paceTarget} 格）：主科出席 ${mainAttRate===null?'尚未計入':mainAttRate+'%'}，已排 ${mainStdTotal} 格主科自習，開始逐格驗收即可。`;
   }else if(mainAttPass&&mainStdPass){
     verdictCls='v-ok';
-    verdictTxt=`✅ 雙核心 KPI 雙雙達標！四門主科出席 ${mainAttRate}%（≥90%）、自習 ${mainStdRate}% 且實拿 ${mainStdOk} 格（≥23 格）— 維持題目驗收與作息節奏即可穩穩過關。`;
-  }else if((mainAttRate!==null&&mainAttRate<80)||(mainStdRate!==null&&mainStdRate<70)||slotGap>=8){
+    verdictTxt=`✅ 雙核心 KPI 達標！四門主科出席 ${mainAttRate}%（≥90%）、自習 ${mainStdRate}% 且實拿 ${mainStdOk} 格 — 維持題目驗收與作息節奏即可穩穩過關。`;
+  }else if(redAtt||redStdRate||redPace){
     verdictCls='v-red';
-    verdictTxt=`⚠️ 執行拉警報：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'} 且實拿 ${mainStdOk}/${wkSlotTarget} 格 — 請立刻優先執行右側前兩項止血建議。`;
+    verdictTxt=`⚠️ 執行拉警報：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格）— 請優先執行右側前兩項止血建議。`;
   }else{
-    verdictTxt=`📊 距離雙核心目標只差臨門一腳：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${wkSlotTarget} 格）— 補齊缺口並把模糊格改成具體題號即可達標。`;
+    verdictTxt=`📊 持續推進中：主科出席 ${mainAttRate===null?'–':mainAttRate+'%'}（目標 ≥90%）、主科自習 ${mainStdRate===null?'–':mainStdRate+'%'}（實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格）— 穩步補齊缺口並落實題目驗收即可達標。`;
   }
 
-  /* 7 日睡眠紅燈條（本週模式顯示） */
+  /* 7 日睡眠紅燈條（收在「每日紀錄與整週睡眠」折疊區內） */
   const boLbl={ok:'≤00:30',warn:'~01:00',late:'>01:00','':'未記'};
-  const sleepStrip=statsScope==='week'?`<div class="slp-strip">${slp.days.map(x=>`<div class="slp-day ${x.bo}"><b>週${DN[x.i]}</b><span>${boLbl[x.bo]}</span><small>${x.wu?'起 '+x.wu:'–'}</small></div>`).join('')}</div>`:'';
+  const sleepStrip=`<div class="slp-strip" style="margin-top:0;padding-top:0;border-top:0;margin-bottom:12px">${slp.days.map(x=>`<div class="slp-day ${x.bo}"><b>週${DN[x.i]}</b><span>${boLbl[x.bo]}</span><small>${x.wu?'起 '+x.wu:'–'}</small></div>`).join('')}</div>`;
 
   /* 時段熱圖與分區條（放大並呈現更詳細的照進度 / 沒照 / 待辦數據） */
   const zoneBars=Object.values(zoneMap).map(z=>{
@@ -1932,14 +2030,19 @@ function rStats(){
   const kpi1Bar=mainAttRate===null?'var(--rule)':mainAttRate>=90?'var(--green)':mainAttRate>=80?'var(--cls-bar)':'var(--red)';
   const kpi2Color=mainStdRate===null?'var(--mute)':mainStdPass?'var(--ok-ink)':mainStdRate>=70?'var(--warn-ink)':'var(--miss-ink)';
   const kpi2Bar=mainStdRate===null?'var(--rule)':mainStdPass?'var(--green)':mainStdRate>=70?'var(--cls-bar)':'var(--red)';
+  const kpi2TagCls=mainStdRate===null?'':mainStdPass?'pass':(isOngoingWk&&mainStdRate>=85)?'pass':'fail';
+  const kpi2TagTxt=mainStdRate===null?(isOngoingWk?'進行中':'尚未判定'):mainStdPass?'✓ 達標':mainStdRate>=85?'格數追趕中':'✕ 未達標';
+  const totStudyAll=totOk+totMiss+totTodo;
+  const hasStudyFold=totStudyAll>0;
+  const hasAttFold=clsJudged>0||totAct>0;
 
-  $('#v-stats').innerHTML=`
+  $('#v-review').innerHTML=`
     <div class="st-top">
       <div class="st-seg">
         <button data-ss="week" aria-pressed="${statsScope==='week'}">本週（${rng(week)}）</button>
         <button data-ss="all" aria-pressed="${statsScope==='all'}">全部已記錄（${wks.length} 週）</button>
       </div>
-      <span class="hint" style="margin:0">每週只聚焦 2 個核心 KPI（材／電／結／日）・點擊週趨勢柱條可跳週</span>
+      <span class="hint" style="margin:0">四門主科（材／電／結／日）核心指標</span>
     </div>
     <div class="core-kpi-grid">
       <div class="ckpi">
@@ -1963,59 +2066,95 @@ function rStats(){
       <div class="ckpi">
         <div class="ckpi-hd">
           <small>核心 KPI 2 · 四門主科自習達成率（目標 ≥ 85%）</small>
-          <span class="ckpi-tag ${mainStdRate===null?'':mainStdPass?'pass':'fail'}">${mainStdRate===null?'尚未判定':mainStdPass?'✓ 雙達標':mainStdRate>=85?'格數不足':'✕ 未達標'}</span>
+          <span class="ckpi-tag ${kpi2TagCls}">${kpi2TagTxt}</span>
         </div>
         <div class="ckpi-num">
           <strong style="color:${kpi2Color}">${mainStdRate===null?'–':mainStdRate+'%'}</strong>
-          <span>實拿 ${mainStdOk} / ${wkSlotTarget} 格目標（週基準 23/27 格${statsScope==='all'?`，週均 ${avgMainOk}`:''}）</span>
+          <span>實拿 ${mainStdOk} / ${wkSlotTarget} 格${isOngoingWk?`（至週${DN[elapsedDays-1]} 應達約 ${paceTarget} 格）`:statsScope==='all'?`（週均 ${avgMainOk}/23 格）`:'（週基準 23/27 格）'}</span>
         </div>
         <div class="ckpi-bar" style="margin-top:8px">
           <div class="ckpi-fill" style="width:${mainStdRate||0}%;background:${kpi2Bar}"></div>
           <span class="ckpi-mark" style="left:85%" data-lbl="85%"></span>
         </div>
         <div class="ckpi-caps">
-          <span class="cap-pill ${mainStdOk>=wkSlotTarget?'ok':slotGap<=4?'warn':'over'}">實拿 ${mainStdOk}/${wkSlotTarget} 格</span>
-          <span class="cap-pill ${specPct>=85?'ok':specPct>=50?'warn':'over'}" title="主科自習格中已填寫具體章節／題號的比例">題目驗收填寫 ${specPct}%</span>
+          <span class="cap-pill ${mainStdOk>=(isOngoingWk?paceTarget:wkSlotTarget)?'ok':slotGap<=4?'warn':'over'}">實拿 ${mainStdOk}/${isOngoingWk?paceTarget:wkSlotTarget} 格</span>
+          ${mainStdTotal?`<span class="cap-pill ${specPct>=85?'ok':specPct>=50?'warn':'over'}" title="主科自習格中已填寫具體章節／題號的比例">題目驗收填寫 ${specPct}%</span>`:''}
           <span class="cap-pill">總時長 ${totMin} 分（${(totMin/60).toFixed(1)}h）</span>
         </div>
       </div>
     </div>
     <div class="rev-card">
-      <h3>${statsScope==='week'?`本週執行復盤與行動建議（${rng(week)}）`:`全學期執行復盤與行動建議（${wks.length} 週）`}<small>依雙核心 KPI、睡眠紅燈線與題目驗收自動診斷</small></h3>
+      <h3>${statsScope==='week'?`本週結論與行動建議（${rng(week)}）`:`全學期結論與行動建議（${wks.length} 週）`}</h3>
       <div class="rev-verdict ${verdictCls}">${verdictTxt}</div>
       <div class="rev-cols">
         <div class="rev-box"><h4>🔍 執行狀況復盤</h4><ul class="rev-ul">${findings.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-        <div class="rev-box"><h4>🎯 下週優先行動建議</h4><ul class="rev-ul">${actions.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+        <div class="rev-box"><h4>🎯 優先行動建議</h4><ul class="rev-ul">${actions.map(x=>`<li>${x}</li>`).join('')}</ul></div>
       </div>
-      ${sleepStrip}
       ${statsScope==='week'?`<div class="rev-note"><label for="wkRev">本週個人復盤筆記（自動同步至 GitHub）</label><textarea id="wkRev" rows="2" data-p="review" placeholder="寫下這週哪裡卡住、為什麼會晚睡或沒算完、下週要怎麼修正…">${esc(W().review||'')}</textarea></div>`:''}
     </div>
-    <div class="st-grid">
-      <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度 · 藍：待辦</small></h3>${zoneBars}
-        <div class="hm-wrap">
-          <div class="hm-sub"><span>逐節次達成率熱圖（早／午／晚共 ${R.length} 時段）</span><span>綠 ≥75% · 黃 45–74% · 紅 &lt;45%</span></div>
-          <div class="hm-grid">${hmCells}</div>
+    ${statsScope==='week'?`<details class="st-fold" data-fold="log" ${foldOpen.log?'open':''}>
+      <summary><span class="sf-l">📅 每日紀錄與整週睡眠</span><span class="sf-r">${totMin} 分 · 睡眠已記 ${slp.recorded}/7 天</span></summary>
+      <div class="st-fold-body">${sleepStrip}<div id="logBody">${logInnerHtml()}</div></div>
+    </details>`:''}
+    ${hasStudyFold?`<details class="st-fold" data-fold="study" ${foldOpen.study?'open':''}>
+      <summary><span class="sf-l">📊 時段熱圖與各科投入</span><span class="sf-r">共 ${totStudyAll} 格${zArr.length>=2?` · 黃金 ${zArr[0].n.split('（')[0]} ${zArr[0].pct}%`:''}</span></summary>
+      <div class="st-fold-body">
+        <div class="st-grid">
+          <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度 · 藍：待辦</small></h3>${zoneBars}
+            <div class="hm-wrap">
+              <div class="hm-sub"><span>逐節次達成率熱圖（共 ${R.length} 時段）</span><span>綠 ≥75% · 黃 45–74% · 紅 &lt;45%</span></div>
+              <div class="hm-grid">${hmCells}</div>
+            </div>
+          </div>
+          <div class="st-card"><h3>各科讀書投入與達成率<small>依總排程格數排序（${totStudyAll} 格）</small></h3>${subjBars}
+            <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">跨週趨勢（${trendWks.length} 週）<small>點長條可跳週</small></h3>
+            <div class="trend">${trendCols||'<p class="hint">尚無多週資料</p>'}</div>
+          </div>
         </div>
       </div>
-      <div class="st-card"><h3>各科讀書投入與達成率<small>依總排程格數排序（含全科 ${totOk+totMiss+totTodo} 格）</small></h3>${subjBars}
-        <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">跨週趨勢（${trendWks.length} 週）<small>點長條可跳週</small></h3>
-        <div class="trend">${trendCols||'<p class="hint">尚無多週資料</p>'}</div>
+    </details>`:''}
+    ${hasAttFold?`<details class="st-fold" data-fold="att" ${foldOpen.att?'open':''}>
+      <summary><span class="sf-l">🎓 上課出席與時間安排明細</span><span class="sf-r">${clsRate===null?'':`全科出席 ${clsRate}%`}${clsRate!==null&&totAct?' · ':''}${totAct?`時間安排 ${totAct} 格`:''}</span></summary>
+      <div class="st-fold-body">
+        ${clsJudged?`<div class="st-card" style="margin-bottom:${totAct?12:0}px">
+          <h3>上課出席與翹課統計<small>★ 四門主科 · 純黃色＝有出席；被覆蓋或標 ✕＝翹課</small></h3>
+          <div class="att-pills">
+            <span class="att-pill ${clsRate>=90?'ok':clsRate>=75?'pend':'miss'}">全科出席率 ${clsRate}%</span>
+            <span class="att-pill ok">✓ 有出席 ${clsOk} 節</span>
+            <span class="att-pill miss">✕ 翹課 ${clsMiss} 節${clsCover?`（含被覆蓋 ${clsCover} 節）`:''}</span>
+            ${clsBlank?`<span class="att-pill">清空／停課 ${clsBlank} 節</span>`:''}
+          </div>
+          <div class="att-grid">${clsBars}</div>
+        </div>`:''}
+        ${totAct?`<div class="st-card"><h3>時間安排分布（共 ${totAct} 格）<small>非讀書行程</small></h3>${actBars}</div>`:''}
       </div>
-    </div>
-    <div class="st-card att-card">
-      <h3>上課出席與翹課統計<small>★ 四門主科 · 純黃色＝有出席；被覆蓋或標 ✕＝翹課</small></h3>
-      <div class="att-pills">
-        <span class="att-pill ${clsRate===null?'':clsRate>=90?'ok':clsRate>=75?'pend':'miss'}">全科出席率 ${clsRate===null?'–':clsRate+'%'}</span>
-        <span class="att-pill ok">✓ 有出席 ${clsOk} 節</span>
-        <span class="att-pill miss">✕ 翹課 ${clsMiss} 節${clsCover?`（含被覆蓋 ${clsCover} 節）`:''}</span>
-        ${clsBlank?`<span class="att-pill">清空／停課 ${clsBlank} 節</span>`:''}
-      </div>
-      <div class="att-grid">${clsBars||'<p class="hint" style="margin:0">目前範圍沒有固定課表紀錄。</p>'}</div>
-    </div>
-    <div class="st-card att-card">
-      <h3>時間安排分布（共 ${totAct} 格）<small>非讀書行程</small></h3>
-      ${actBars}
-    </div>`;
+    </details>`:''}`;
+  rDt();
+  $$('#v-review details[data-fold]').forEach(d=>d.addEventListener('toggle',()=>{foldOpen[d.dataset.fold]=d.open;if(d.open)growAll()}));
+}
+
+/* ---------- 操作說明 Popover（收進 ? 按鈕，手機拿掉桌機限定提示） ---------- */
+const helpPop=$('#helpPop');
+function closeHelpPop(){helpPop.hidden=true}
+function openHelpPop(anchor){
+  closePop();closeWkPop();
+  if(!helpPop.hidden)return closeHelpPop();
+  const isMob=innerWidth<720||matchMedia('(hover: none)').matches;
+  const items=[
+    '<b>檢視模式（預設）</b>：直接點任一格子即可編輯科目、填寫題目驗收目標或標記 ✓ / ✕。',
+    '<b>排課表模式</b>：按「排課表」展開筆刷工具列，可連續拖曳塗色、標記進度或擦掉。',
+    '<b>連續格編輯</b>：相鄰相同格子會自動合併，點擊時可一鍵選擇「套用整段」或「僅改這 1 格」。',
+    ...(isMob?[]:[
+      '<b>桌機快捷操作</b>：滑過卡片右上角可一鍵標記 ✓ / ✕；拖曳卡片下緣可拉長或縮短時段。',
+      '<b>鍵盤快捷鍵</b>：數字鍵 1–7 快速切換工具並開啟排課模式，Ctrl+Z / Ctrl+Shift+Z 返回與往前。',
+    ]),
+  ];
+  helpPop.innerHTML=`<div class="pop-hd"><h2 style="font-size:13.5px;margin:0">操作說明</h2><button class="x" data-hx aria-label="關閉">×</button></div><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  helpPop.hidden=false;
+  const r=anchor.getBoundingClientRect();
+  helpPop.style.left=Math.max(10,Math.min(innerWidth-helpPop.offsetWidth-10,r.right-helpPop.offsetWidth))+'px';
+  helpPop.style.top=Math.round(r.bottom+6)+'px';
+  helpPop.onclick=e=>{if(e.target.closest('[data-hx]'))closeHelpPop()};
 }
 
 /* ---------- 快速跳週 Popover (P1) ---------- */
@@ -2047,11 +2186,11 @@ function openWkPop(){
 $('#range').onclick=openWkPop;
 
 /* ---------- 操作 & 拖曳連續塗色 ---------- */
-function go(w){closePop();closeWkPop();week=w;render()}
+function go(w){closePop();closeWkPop();closeHelpPop();week=w;render()}
 $('#prev').onclick=()=>go(ymd(addD(week,-7)));
 $('#next').onclick=()=>go(ymd(addD(week,7)));
 $('#now').onclick=()=>{day=(new Date().getDay()+6)%7;go(monday())};
-$('header nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){closePop();closeWkPop();tab=b.dataset.tab;render()}};
+$('header nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(b){closePop();closeWkPop();closeHelpPop();tab=b.dataset.tab;render()}};
 const commit=()=>touch(key(week));
 $('#fillCls').onclick=()=>{mark();const w=edit(),n=applyBaseClasses(w,true);commit();render();toast(n?`已填入 ${n} 格預設課表`:'預設課表時段皆已排定',true)};
 
@@ -2071,11 +2210,12 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   if(e.target.id==='bslot'){bslot=e.target.value;rTools()}
   else if(e.target.id==='baslot'){baslot=e.target.value;rTools()}
+  else if(e.target.id==='todoQuickAdd'&&e.target.value){const sid=e.target.value;e.target.value='';addItem(sid)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='bfree')bfree=e.target.value});
 
-function addItem(s){const i={id:nid(),x:'',d:false};(edit().plan[s]??=[]).push(i);commit();if(tab==='sched')rSched();else rPlan();growAll();$(`[data-i="${s}|${i.id}"] textarea`)?.focus()}
-for(const sel of['#v-plan','#v-sched'])$(sel).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&e.target.matches('textarea')){e.preventDefault();addItem(e.target.closest('[data-i]').dataset.i.split('|')[0])}});
+function addItem(s){const i={id:nid(),x:'',d:false};(edit().plan[s]??=[]).push(i);commit();rTodo();growAll();$(`[data-i="${s}|${i.id}"] textarea`)?.focus()}
+$('#v-todo').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&e.target.matches('textarea')){e.preventDefault();addItem(e.target.closest('[data-i]').dataset.i.split('|')[0])}});
 
 function put(k,c){
   const w=edit(),p=packCell(c);
@@ -2247,20 +2387,25 @@ $('main').addEventListener('click',e=>{
   }
   const b=e.target.closest('button');if(!b)return;const D=b.dataset;
   if(D.bo)return setSleepBo(+D.day,D.bo);
+  if(b.id==='toggleEdit'){editMode=!editMode;if(!editMode)brush='edit';closePop();closeHelpPop();rTools();rGrid();requestAnimationFrame(syncStickyTop);return}
+  if(b.id==='helpBtn')return openHelpPop(b);
+  if('openLog'in D){tab='review';statsScope='week';foldOpen.log=true;render();$('[data-fold="log"]')?.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.id==='dlMgr'||D.dl)return openDeadlinesDlg();
   if(D.b){brush=D.b;closePop();rTools();rGrid();requestAnimationFrame(syncStickyTop)}
   else if(D.qs){bslot=bslot===D.qs?'':D.qs;rTools()}
   else if(D.qas){baslot=baslot===D.qas?'':D.qas;rTools()}
   else if(D.mv){mobView=D.mv;rTools();rGrid();requestAnimationFrame(syncStickyTop)}
   else if(D.ms){mobStart=Math.max(0,Math.min(4,mobStart+ +D.ms));rTools();rGrid()}
-  else if(D.ss){statsScope=D.ss;rStats();growAll()}
+  else if(D.tf){todoFilter=D.tf;rTodo();growAll()}
+  else if(D.te!==undefined){todoShowEmpty=D.te==='1';rTodo();growAll()}
+  else if(D.ss){statsScope=D.ss;rReview();growAll()}
   else if(D.jump){tab='time';go(D.jump)}
   else if(b.id==='undo')undo();
   else if(b.id==='redo')redo();
   else if(D.c){if(brush==='edit')openPop(D.c,b)}
   else if(D.add)addItem(D.add);
   else if('del'in D){const[s,i]=b.closest('[data-i]').dataset.i.split('|');mark(true);const w=edit();w.plan[s]=w.plan[s].filter(x=>x.id!==i);commit();render();toast('已刪除',true)}
-  else if(D.d){day=+D.d;rLog();growAll()}
+  else if(D.d){day=+D.d;rLog()}
   else if(D.m){const[i,n]=D.m.split('|'),l=edit().log[i]??={};l.min=Math.min(1440,(+l.min||0)+ +n);commit();$(`[data-p="log.${i}.min"]`).value=l.min;rDt();counts()}
   else if(D.est!==undefined){
     const i=+D.est,w=W(),cnt=cfg().rows.filter(r=>{const c=w.cells[r.id+'_'+i];return c?.r&&c.d}).length;
@@ -2407,22 +2552,26 @@ function openPop(k,anchor){
 document.addEventListener('pointerdown',e=>{
   if(!pop.hidden&&!pop.contains(e.target)&&!e.target.closest('button[data-c]'))closePop();
   if(!wkPop.hidden&&!wkPop.contains(e.target)&&e.target!==$('#range'))closeWkPop();
+  if(!helpPop.hidden&&!helpPop.contains(e.target)&&e.target.id!=='helpBtn')closeHelpPop();
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){closePop();closeWkPop()}
+  if(e.key==='Escape'){
+    if(!pop.hidden||!wkPop.hidden||!helpPop.hidden){closePop();closeWkPop();closeHelpPop()}
+    else if(editMode){editMode=false;brush='edit';rTools();rGrid();requestAnimationFrame(syncStickyTop)}
+  }
   if((e.ctrlKey||e.metaKey)&&!typing()){
     const k=e.key.toLowerCase();
     if(k==='z'&&!e.shiftKey&&hist.length){e.preventDefault();undo()}
     else if(((k==='z'&&e.shiftKey)||k==='y')&&future.length){e.preventDefault();redo()}
   }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!typing()&&tab==='time'){
     const map={'1':'edit','2':'c','3':'r','4':'o','5':'ok','6':'miss','7':'x'};
-    if(map[e.key]){brush=map[e.key];rTools();rGrid();requestAnimationFrame(syncStickyTop)}
+    if(map[e.key]){if(e.key!=='1')editMode=true;brush=map[e.key];rTools();rGrid();requestAnimationFrame(syncStickyTop)}
   }
 });
 addEventListener('scroll',()=>{if(!pop.hidden){const a=$(`[data-c="${popKey}"]`);if(a)positionPop(a)}},{passive:true});
 
 /* ---------- Dialogs（模板 / 設定與固定課表 / 備份） ---------- */
-const dc=$('#dc');dc.addEventListener('click',e=>{if(e.target===dc)dc.close()});dc.addEventListener('close',()=>{if(later)refresh()});
+const dc=$('#dc');dc.addEventListener('click',e=>{if(e.target===dc)dc.close()});dc.addEventListener('close',()=>{dc.dataset.kind='';if(later)refresh()});
 const PARTS=[['cells','時間表（上課、讀書、時間安排格）'],['own','時間表下方的「自己的時間」'],['plan','讀書安排'],['sched','時間安排'],['lp','每日的「預定」']];
 const studySet=()=>new Set(slots().map(x=>x.id));
 const actSet=()=>new Set(actSlots().map(x=>x.id));
@@ -2438,7 +2587,8 @@ const freshCells=c=>{const o={};for(const[k,v]of Object.entries(c||{})){const p=
 const freshPlan=(p,todo,allow)=>{const o={};for(const k in p||{}){if(allow&&!allow.has(k))continue;const a=p[k].filter(i=>i.x&&!(todo&&i.d)).map(i=>({id:nid(),x:i.x,d:false}));if(a.length)o[k]=a}return o};
 
 function copyDlg(){
-  closePop();closeWkPop();
+  dc.dataset.kind='copy';
+  closePop();closeWkPop();closeHelpPop();
   const T=tpls(),S=srcWeeks(),pv=prevWeek();let more=false,src=T[0]||(pv||S[0]?key(pv||S[0]):'');
   const show=()=>{if(!dc.open)dc.showModal()};
   const draw=()=>{
@@ -2471,7 +2621,8 @@ function copyDlg(){
   show();
 }
 function saveDlg(){
-  closePop();closeWkPop();
+  dc.dataset.kind='save';
+  closePop();closeWkPop();closeHelpPop();
   if(!filled(W()))return toast('這週還沒填，先填好再存成模板');
   const T=tpls(),w=W(),P=PARTS.filter(([k])=>has(w,k));
   if(!P.length)return toast('這週還沒有可以存成模板的計畫');
@@ -2508,17 +2659,23 @@ function manage(){
     if(bad){$('#te').textContent=bad;$('#te').hidden=false;return}
     L.forEach((k,i)=>{if(docs[k]&&docs[k].name!==V[i]){docs[k].name=V[i];touch(k)}});del.forEach(drop);render();copyDlg()};
 }
-$('#copy').onclick=$('#copy2').onclick=copyDlg;$('#save').onclick=saveDlg;
+$('#copy').onclick=$('#copy2').onclick=copyDlg;
 
-/* 設定（科目、時間安排分類、時段與固定課表管理） */
-$('#cfg').onclick=()=>{
-  closePop();closeWkPop();
+/* 齒輪統一設定視窗（模板、雲端同步、科目與固定課表、備份還原） */
+function exportBackup(){
+  const packed={};for(const id of Object.keys(docs))if(mineId(id))packed[id]=packDoc(id,docs[id]);
+  const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,saved:new Date().toISOString(),docs:packed})],{type:'application/json'}));
+  const a=document.createElement('a');a.href=u;a.download='planner-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);toast('精簡備份已下載');
+}
+function openCfgDlg(){
+  dc.dataset.kind='cfg';
+  closePop();closeWkPop();closeHelpPop();
   const c=clone({subjects:cfg().subjects,activities:actList(),rows:cfg().rows,baseClasses:baseClasses(),deadlines:deadlines()});
   const li=(k,n)=>`<h3>${n}</h3>${c[k].map((x,i)=>`<div class="er"><input type="text" data-k="${k}" data-x2="${i}" value="${esc(x.n)}" maxlength="${k==='rows'?8:4}" aria-label="${n} ${i+1}"><button class="x" data-rm="${k}|${i}" aria-label="刪除 ${esc(x.n)}">×</button></div>`).join('')}<button class="add" data-ad="${k}">＋ 新增${n}</button>`;
   const draw=()=>{
     const bcCnt=Object.keys(c.baseClasses||{}).length;
     dc.innerHTML=`<h2 id="dct">科目、時間安排、時段與固定課表</h2>
-      <p class="hint">修改會套用到所有週。固定課表不再自動覆蓋您刪掉的節次，只會在手動填入時套用。</p>
+      <p class="hint">修改會套用到所有週。固定課表只會在手動填入時套用，不會覆蓋已刪除的節次。</p>
       <h3>固定課表（目前 ${bcCnt} 節）</h3>
       <div class="sb" style="margin-bottom:8px">
         <button data-bc="fromWeek">把本週上課存為固定課表</button>
@@ -2544,16 +2701,50 @@ $('#cfg').onclick=()=>{
     else if(D.ad){c[D.ad].push({id:(D.ad==='activities'?'a':'u')+nid(),n:''});draw();[...dc.querySelectorAll(`[data-k="${D.ad}"]`)].pop().focus()}
     else if('x'in D)dc.close();
     else{for(const k of['subjects','activities','rows'])c[k]=c[k].map(x=>({...x,n:x.n.trim()})).filter(x=>x.n);if(!c.subjects.length||!c.activities.length||!c.rows.length)return;docs.config={...c,v:2};touch('config');dc.close();render();toast('設定已儲存')}};
-  dc.showModal();
-};
-
-/* 備份與還原 */
-$('#exp').onclick=()=>{
-  const packed={};for(const id of Object.keys(docs))if(mineId(id))packed[id]=packDoc(id,docs[id]);
-  const u=URL.createObjectURL(new Blob([JSON.stringify({app:KEY,saved:new Date().toISOString(),docs:packed})],{type:'application/json'}));
-  const a=document.createElement('a');a.href=u;a.download='planner-backup-'+ymd(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000);toast('精簡備份已下載');
-};
-$('#imp').onclick=()=>$('#file').click();
+  if(!dc.open)dc.showModal();
+}
+function drawGearDlg(){
+  const syncHtml=me
+    ?`<p class="hint" style="margin:0 0 8px;overflow-wrap:anywhere">進度存在 <a href="https://github.com/${esc(me.repo)}" target="_blank" rel="noopener">${esc(me.repo)}</a></p>${err?`<p class="err" role="alert" style="margin:0 0 8px">${esc(err)}</p>`:''}
+      <div class="sb">${err?'<button data-sy="retry">再試一次</button><button data-sy="in">重新連接</button>':''}<button class="go" data-sy="code">連接其他裝置</button><a class="bt" href="https://github.com/${esc(me.repo)}/commits" target="_blank" rel="noopener">看歷史版本</a><button data-sy="out">中斷連接</button></div>`
+    :`<p class="hint">連接自己的 GitHub 私人 repository，手機與電腦就會自動同步。</p><div class="sb"><button class="go" data-sy="in">連接 GitHub</button></div>`;
+  dc.innerHTML=`<h2 id="dct">設定、同步與備份</h2>
+    <div class="gear-sec">
+      <h3>模板與課表</h3>
+      <div class="sb">
+        <button data-g="save">把本週存成模板</button>
+        <button data-g="copy">複製或管理模板</button>
+        <button data-g="cfg">科目、時段與固定課表</button>
+      </div>
+    </div>
+    <div class="gear-sec">
+      <h3>雲端同步</h3>
+      ${syncHtml}
+    </div>
+    <div class="gear-sec">
+      <h3>本機備份</h3>
+      <p class="hint" style="margin-bottom:8px">${me?'GitHub 上已有一份精簡壓縮備份，需要多留一份時可下載。':'內容目前只存在這台瀏覽器，清除瀏覽資料會一起刪掉。'}</p>
+      <div class="sb"><button data-g="exp">下載備份</button><button data-g="imp">還原備份</button></div>
+    </div>
+    <div class="ft"><button data-x>關閉</button></div>`;
+}
+function openGearDlg(){
+  closePop();closeWkPop();closeHelpPop();
+  dc.dataset.kind='gear';
+  drawGearDlg();
+  dc.oninput=null;dc.onsubmit=null;
+  dc.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+    if('x'in D)return dc.close();
+    if(D.g==='save')return saveDlg();
+    if(D.g==='copy')return copyDlg();
+    if(D.g==='cfg')return openCfgDlg();
+    if(D.g==='exp')return exportBackup();
+    if(D.g==='imp'){dc.close();$('#file').click()}
+  };
+  if(!dc.open)dc.showModal();
+}
+$('#gear').onclick=openGearDlg;
 const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),txt=x=>typeof x==='string'?x:typeof x==='number'?String(x):'';
 function tidy(id,d){
   if(!obj(d))return null;
