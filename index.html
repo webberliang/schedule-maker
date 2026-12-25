@@ -530,10 +530,12 @@ main{padding-block:12px 96px}
 }
 .st-grid{display:grid;gap:12px}
 @media(min-width:860px){.st-grid{grid-template-columns:1fr 1fr}}
-.st-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow-sm)}
-.st-card h3{margin:0 0 10px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+.st-card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 16px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column}
+.st-card h3{margin:0 0 10px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .st-card h3 small{font-size:11.5px;font-weight:500;color:var(--mute)}
 .bar-row-s{display:grid;grid-template-columns:56px minmax(0,1fr) 94px;gap:8px;align-items:center;margin-bottom:8px;font-size:12.5px}
+.bar-row-s.zone-row{grid-template-columns:98px minmax(0,1fr) 114px;margin-bottom:9px}
+.bar-row-s.zone-row .bar-track{height:11px}
 .bar-row-s:last-child{margin-bottom:0}
 .bar-track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;display:flex}
 .bar-ok{background:var(--green);height:100%}.bar-miss{background:var(--red);height:100%;opacity:.75}.bar-todo{background:var(--std-bar);height:100%;opacity:.4}.bar-cls{background:var(--cls-bar);height:100%;opacity:.45}
@@ -549,10 +551,21 @@ main{padding-block:12px 96px}
 .att-row{display:grid;grid-template-columns:minmax(96px,148px) minmax(0,1fr) 120px;gap:8px;align-items:center;font-size:12.5px}
 .att-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-2)}
 
-.hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
-.hm-cell{border-radius:8px;padding:6px 4px;text-align:center;border:1px solid var(--rule);background:var(--soft)}
-.hm-cell b{display:block;font-size:11.5px;color:var(--ink-2)}
-.hm-cell small{display:block;font-size:11px;font-variant-numeric:tabular-nums;margin-top:2px;font-weight:600}
+.hm-wrap{flex:1;display:flex;flex-direction:column;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule)}
+.hm-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--mute);margin-bottom:8px;flex-wrap:wrap}
+.hm-grid{
+  flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  align-content:stretch;
+}
+@media(min-width:540px){.hm-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.hm-cell{
+  border-radius:9px;padding:8px 6px 7px;text-align:center;border:1px solid var(--rule);background:var(--soft);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;min-height:76px;
+}
+.hm-cell b{display:block;font-size:12px;font-weight:600;color:var(--ink-2);line-height:1.1}
+.hm-cell .hm-pct{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.hm-cell .hm-cnt{display:block;font-size:10.5px;font-variant-numeric:tabular-nums;color:var(--mute);line-height:1.1;white-space:nowrap}
+.hm-cell .hm-bar{width:100%;height:4px;border-radius:99px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden;display:flex;margin-top:2px}
 
 .trend{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(44px,1fr);gap:6px;align-items:end;padding:8px 2px 4px;overflow-x:auto;overflow-y:hidden}
 .tr-col{display:flex;flex-direction:column;align-items:center;gap:4px;height:142px;justify-content:flex-end;border:0;background:transparent;padding:4px 2px;border-radius:8px;min-height:auto}
@@ -943,8 +956,35 @@ function migrateScheduleModel(){
   }
   return any;
 }
+/* 補上前幾週（2026-12-14 以前）完全沒填分鐘數的讀書時長（依每日已完成讀書格數 × 60 分鐘） */
+function backfillPastMinutes(){
+  let any=false;
+  const rows=cfg().rows;
+  for(const id of Object.keys(docs)){
+    if(!/^w\d{4}-\d\d-\d\d$/.test(id))continue;
+    const wk=id.slice(1);
+    if(wk>='2026-12-14')continue;
+    const doc=docs[id];
+    if(!doc||!doc.cells)continue;
+    const log=doc.log??={};
+    const existingMin=Object.values(log).reduce((a,l)=>a+(+l?.min||0),0);
+    if(existingMin>0)continue;
+    let ch=false;
+    for(let i=0;i<7;i++){
+      const doneCnt=rows.filter(r=>{const c=doc.cells[r.id+'_'+i];return c?.r&&c.d}).length;
+      if(doneCnt>0){
+        const l={...(log[i]||{}),min:Math.min(1440,doneCnt*60)};
+        log[i]=packLog(l);
+        ch=true;
+      }
+    }
+    if(ch){doc.at=Date.now();any=true}
+  }
+  return any;
+}
 function normalizeAll(){
   let any=migrateScheduleModel();
+  if(backfillPastMinutes())any=true;
   for(const id of Object.keys(docs)){
     if(/^w\d{4}-\d\d-\d\d$/.test(id)||/^t_/.test(id)){
       if(migrateMissed(docs[id])){docs[id].at=Date.now();any=true}
@@ -1544,19 +1584,24 @@ function rStats(){
     ?`黃金時段：<b>${zArr[0].n}</b>（照進度率 ${zArr[0].pct}%）｜最常失守：<b>${zArr[zArr.length-1].n}</b>（${zArr[zArr.length-1].pct}%）`
     :`目前已有 ${wks.length} 週紀錄，標記更多「✓ 照進度 / ✕ 沒照進度」後會自動分析黃金與易失守時段。`;
 
-  /* 時段熱圖與分區條 */
+  /* 時段熱圖與分區條（放大並呈現更詳細的照進度 / 沒照 / 待辦數據） */
   const zoneBars=Object.values(zoneMap).map(z=>{
     const tot=z.ok+z.miss+z.todo;
-    const jd=z.ok+z.miss,pct=jd?Math.round(z.ok/jd*100)+'%' : '–';
+    const jd=z.ok+z.miss,pct=jd?Math.round(z.ok/jd*100)+'%':'–';
     const wOk=tot?z.ok/tot*100:0,wMs=tot?z.miss/tot*100:0,wTd=tot?z.todo/tot*100:0;
-    return`<div class="bar-row-s"><span>${z.n.split('（')[0]}</span><div class="bar-track" title="照進度 ${z.ok} / 沒照 ${z.miss} / 待辦 ${z.todo}"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div><span class="bar-val">${pct} (${z.ok}/${jd||tot})</span></div>`;
+    const lbl=z.n.replace('（',' ').replace('）','');
+    return`<div class="bar-row-s zone-row"><span style="font-weight:600;color:var(--ink-2)">${lbl}</span><div class="bar-track" title="${z.n}：照進度 ${z.ok} 格 / 沒照 ${z.miss} 格 / 待辦 ${z.todo} 格"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div><span class="bar-val">${pct} · ✓${z.ok}/✕${z.miss}</span></div>`;
   }).join('');
 
   const hmCells=R.map(r=>{
-    const m=rowMap[r.id],jd=m.ok+m.miss,pct=jd?Math.round(m.ok/jd*100):null;
+    const m=rowMap[r.id],tot=m.ok+m.miss+m.todo,jd=m.ok+m.miss,pct=jd?Math.round(m.ok/jd*100):null;
     const bg=pct===null?'var(--soft)':pct>=75?'var(--ok-bg)':pct>=45?'var(--warn-bg)':'var(--miss-bg)';
+    const bd=pct===null?'var(--rule)':pct>=75?'var(--ok-bd)':pct>=45?'var(--warn-bd)':'var(--miss-bd)';
     const col=pct===null?'var(--mute)':pct>=75?'var(--ok-ink)':pct>=45?'var(--warn-ink)':'var(--miss-ink)';
-    return`<div class="hm-cell" style="background:${bg}" title="${esc(r.n)}：照進度 ${m.ok} 格、沒照進度 ${m.miss} 格、待辦 ${m.todo} 格"><b>${esc(r.n)}</b><small style="color:${col}">${pct===null?'–':pct+'%'}</small></div>`;
+    const wOk=tot?m.ok/tot*100:0,wMs=tot?m.miss/tot*100:0,wTd=tot?m.todo/tot*100:0;
+    const cntTxt=tot?(jd?`✓${m.ok} ✕${m.miss}`:`待 ${m.todo}`):'無排程';
+    const lbl=/點/.test(r.n)?r.n:r.n==='n'?'午休 n':'第 '+r.n+' 節';
+    return`<div class="hm-cell" style="background:${bg};border-color:${bd}" title="${esc(lbl)}：照進度 ${m.ok} 格、沒照進度 ${m.miss} 格、待辦 ${m.todo} 格"><b>${esc(lbl)}</b><span class="hm-pct" style="color:${col}">${pct===null?'–':pct+'%'}</span><span class="hm-cnt">${cntTxt}</span><div class="hm-bar"><i class="bar-ok" style="width:${wOk}%"></i><i class="bar-miss" style="width:${wMs}%"></i><i class="bar-todo" style="width:${wTd}%"></i></div></div>`;
   }).join('');
 
   /* 各科投入排行 */
@@ -1615,7 +1660,12 @@ function rStats(){
     </div>
     <div class="insight"><span>💡</span><span>${insight}</span></div>
     <div class="st-grid">
-      <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度</small></h3>${zoneBars}<div class="hm-grid">${hmCells}</div></div>
+      <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度 · 藍：待辦</small></h3>${zoneBars}
+        <div class="hm-wrap">
+          <div class="hm-sub"><span>逐節次達成率熱圖（早／午／晚共 ${R.length} 時段）</span><span>綠 ≥75% · 黃 45–74% · 紅 &lt;45%</span></div>
+          <div class="hm-grid">${hmCells}</div>
+        </div>
+      </div>
       <div class="st-card"><h3>各科讀書投入與達成率<small>依總排程格數排序</small></h3>${subjBars}
         <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">跨週趨勢（${trendWks.length} 週）<small>點長條可跳週</small></h3>
         <div class="trend">${trendCols||'<p class="hint">尚無多週資料</p>'}</div>
