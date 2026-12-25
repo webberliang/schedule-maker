@@ -536,8 +536,18 @@ main{padding-block:12px 96px}
 .bar-row-s{display:grid;grid-template-columns:56px minmax(0,1fr) 94px;gap:8px;align-items:center;margin-bottom:8px;font-size:12.5px}
 .bar-row-s:last-child{margin-bottom:0}
 .bar-track{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;display:flex}
-.bar-ok{background:var(--green);height:100%}.bar-miss{background:var(--red);height:100%;opacity:.75}.bar-todo{background:var(--std-bar);height:100%;opacity:.4}
+.bar-ok{background:var(--green);height:100%}.bar-miss{background:var(--red);height:100%;opacity:.75}.bar-todo{background:var(--std-bar);height:100%;opacity:.4}.bar-cls{background:var(--cls-bar);height:100%;opacity:.45}
 .bar-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;white-space:nowrap}
+.att-card{margin-top:12px}
+.att-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.att-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid var(--rule);background:var(--soft);color:var(--ink-2)}
+.att-pill.ok{background:var(--ok-bg);border-color:var(--ok-bd);color:var(--ok-ink)}
+.att-pill.miss{background:var(--miss-bg);border-color:var(--miss-bd);color:var(--miss-ink)}
+.att-pill.pend{background:var(--cls-bg);border-color:color-mix(in srgb,var(--cls-bar) 40%,transparent);color:var(--cls-ink)}
+.att-grid{display:grid;gap:8px 24px}
+@media(min-width:860px){.att-grid{grid-template-columns:1fr 1fr}}
+.att-row{display:grid;grid-template-columns:minmax(96px,138px) minmax(0,1fr) 104px;gap:8px;align-items:center;font-size:12.5px}
+.att-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-2)}
 
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 .hm-cell{border-radius:8px;padding:6px 4px;text-align:center;border:1px solid var(--rule);background:var(--soft)}
@@ -1418,7 +1428,9 @@ function cell(r,i,c,f){
     let sub=s&&c.t?c.t:'';
     if(!s&&c.t&&c.t.includes(' · ')){const sp=c.t.split(' · ');title=sp[0];sub=sp.slice(1).join(' · ')}
     const badge=c.d?'<span class="ev-badge ok" aria-hidden="true">✓</span>':c.m?'<span class="ev-badge miss" aria-hidden="true">✕</span>':'';
-    const qa=`<span class="ev-qa" aria-hidden="true"><i data-qa="ok" data-qk="${k}" class="${c.d?'on':''}" title="標記照進度 ✓">✓</i><i data-qa="miss" data-qk="${k}" class="${c.m&&!c.d?'on':''}" title="標記沒照進度 ✕">✕</i></span>`;
+    const okTip=kind==='c'?'標記有出席 ✓':'標記照進度 ✓';
+    const msTip=kind==='c'?'標記翹課 ✕':'標記沒照進度 ✕';
+    const qa=`<span class="ev-qa" aria-hidden="true"><i data-qa="ok" data-qk="${k}" class="${c.d?'on':''}" title="${okTip}">✓</i><i data-qa="miss" data-qk="${k}" class="${c.m&&!c.d?'on':''}" title="${msTip}">✕</i></span>`;
     const rz=!f.mBot?`<span class="ev-rz" data-rz="${k}" title="上下拖曳拉長或縮短時段" aria-hidden="true"></span>`:'';
     const fullTip=[s?.n,c.t].filter(Boolean).join(' · ')||kindTxt;
     inner=`<span class="ev b-${kind}" title="${esc(fullTip)}">${qa}<span class="ev-head"><span class="ev-title">${esc(title)}</span>${badge}</span>${sub?`<span class="ev-sub">${esc(sub)}</span>`:''}${rz}</span>`;
@@ -1484,13 +1496,27 @@ function rStats(){
   const zoneMap={am:{n:'早（6–7點）',ok:0,miss:0,todo:0},day1:{n:'上午（1–4節）',ok:0,miss:0,todo:0},noon:{n:'午休（n）',ok:0,miss:0,todo:0},day2:{n:'下午（5–9節）',ok:0,miss:0,todo:0},pm:{n:'晚間（18–23點）',ok:0,miss:0,todo:0}};
   const subjMap=Object.fromEntries(subjs.map(s=>[s.id,{n:s.n,ok:0,miss:0,todo:0}]));
   const actMap=Object.fromEntries(acts.map(a=>[a.id,{n:a.n,ok:0,miss:0,todo:0}]));
+  const clsMap={},bc=baseClasses();
   let totOk=0,totMiss=0,totTodo=0,totMin=0,totAct=0;
+  let clsOk=0,clsMiss=0,clsPend=0,clsOver=0;
 
   for(const wk of targetWks){
-    const d=docs[key(wk)]||blank();
+    const d=docs[key(wk)]||blank(),cells=d.cells||{};
     totMin+=Object.values(d.log||{}).reduce((a,l)=>a+(+l.min||0),0);
-    for(const[k,c]of Object.entries(d.cells||{})){
+    /* 統計固定課表時段被其他行程覆蓋或清空的節數 */
+    for(const bk of Object.keys(bc)){
+      const cell=cells[bk];
+      if(!cell||!cell.c)clsOver++;
+    }
+    for(const[k,c]of Object.entries(cells)){
       const st=c.d?'ok':c.m?'miss':'todo';
+      if(c.c){
+        const rawName=(c.t&&c.t!=='上課'?c.t:bc[k]||'未命名課程').split(' · ')[0].trim()||'未命名課程';
+        const cm=clsMap[rawName]??={n:rawName,ok:0,miss:0,pend:0};
+        if(st==='ok'){cm.ok++;clsOk++}
+        else if(st==='miss'){cm.miss++;clsMiss++}
+        else{cm.pend++;clsPend++}
+      }
       if(c.o){
         totAct++;
         const aid=groupIdOf(c.s);
@@ -1550,6 +1576,16 @@ function rStats(){
     return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}"><i class="bar-ok" style="width:${s.ok/maxAct*100}%"></i><i class="bar-miss" style="width:${s.miss/maxAct*100}%"></i><i class="bar-todo" style="width:${s.todo/maxAct*100}%;background:var(--free-bar)"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
   }).join('');
 
+  /* 上課出席與翹課統計 */
+  const clsJudged=clsOk+clsMiss,clsRate=clsJudged?Math.round(clsOk/clsJudged*100):null;
+  const clsRows=Object.values(clsMap).sort((a,b)=>b.miss-a.miss||(b.ok+b.miss+b.pend)-(a.ok+a.miss+a.pend));
+  const maxCls=Math.max(1,...clsRows.map(x=>x.ok+x.miss+x.pend));
+  const clsBars=clsRows.map(x=>{
+    const tot=x.ok+x.miss+x.pend,jd=x.ok+x.miss;
+    const valTxt=jd?`出席 ${x.ok}/翹 ${x.miss} · ${Math.round(x.ok/jd*100)}%`:`共 ${tot} 節（未標）`;
+    return`<div class="att-row"><span class="att-name" title="${esc(x.n)}">${esc(x.n)}</span><div class="bar-track" title="${esc(x.n)}：有出席 ${x.ok} 節、翹課 ${x.miss} 節、未標記 ${x.pend} 節"><i class="bar-ok" style="width:${x.ok/maxCls*100}%"></i><i class="bar-miss" style="width:${x.miss/maxCls*100}%"></i><i class="bar-cls" style="width:${x.pend/maxCls*100}%"></i></div><span class="bar-val">${valTxt}</span></div>`;
+  }).join('');
+
   /* 跨週趨勢圖（按時間由舊到新，點擊直接跳轉該週） */
   const trendWks=[...wks].reverse();
   const trendData=trendWks.map(wk=>{const q=studyStatsOf(docs[key(wk)]);return{wk,...q,todo:Math.max(0,q.total-q.done-q.miss)}});
@@ -1586,6 +1622,17 @@ function rStats(){
         <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">跨週趨勢（${trendWks.length} 週）<small>點長條可跳週</small></h3>
         <div class="trend">${trendCols||'<p class="hint">尚無多週資料</p>'}</div>
       </div>
+    </div>
+    <div class="st-card att-card">
+      <h3>上課出席與翹課統計<small>在時間表對黃色課堂點 ✓ 有出席 / ✕ 翹課 即可累計</small></h3>
+      <div class="att-pills">
+        <span class="att-pill ${clsRate===null?'':clsRate>=80?'ok':clsRate>=60?'pend':'miss'}">出席率 ${clsRate===null?'尚未標記':clsRate+'%'}</span>
+        <span class="att-pill ok">✓ 有出席 ${clsOk} 節</span>
+        <span class="att-pill miss">✕ 翹課 ${clsMiss} 節</span>
+        <span class="att-pill pend">未標記 ${clsPend} 節</span>
+        ${clsOver?`<span class="att-pill" title="原本固定課表時段被讀書／行程覆蓋或已刪除（如期中考停課、自習）">覆蓋／停課 ${clsOver} 節</span>`:''}
+      </div>
+      <div class="att-grid">${clsBars||'<p class="hint" style="margin:0">目前範圍沒有上課紀錄。</p>'}</div>
     </div>`;
 }
 
@@ -1904,11 +1951,11 @@ function openPop(k,anchor){
           <div class="pop-padd"><input type="text" id="popNewPi" placeholder="快速新增 ${esc(s.n)} 待辦…" maxlength="50"><button type="button" data-addpi>＋</button></div>
         </div>`:''}</div>
       <div class="pop-sec"><label class="pop-lbl" for="ct">${c.o?'事件名稱／備註':'備註（課名、教室、範圍）'}</label><input type="text" id="ct" value="${esc(c.t)}" maxlength="40" placeholder="${c.o?'例如：社團、開會、健身…':'選填'}"></div>
-      <div class="pop-sec"><span class="pop-lbl">進度執行狀態</span>
+      <div class="pop-sec"><span class="pop-lbl">${c.c&&!c.r&&!c.o?'上課出席狀態':'進度執行狀態'}</span>
         <div class="seg3">
-          <button data-pr="0" aria-pressed="${prog===0}">待辦</button>
-          <button class="b-ok" data-pr="1" aria-pressed="${prog===1}">✓ 照進度</button>
-          <button class="b-miss" data-pr="2" aria-pressed="${prog===2}">✕ 沒照進度</button>
+          <button data-pr="0" aria-pressed="${prog===0}">${c.c&&!c.r&&!c.o?'未標記':'待辦'}</button>
+          <button class="b-ok" data-pr="1" aria-pressed="${prog===1}">${c.c&&!c.r&&!c.o?'✓ 有出席':'✓ 照進度'}</button>
+          <button class="b-miss" data-pr="2" aria-pressed="${prog===2}">${c.c&&!c.r&&!c.o?'✕ 翹課':'✕ 沒照進度'}</button>
         </div>
       </div>
       ${scope==='single'?`<div class="pop-row"><span class="pop-lbl" style="margin:0">往下連續套用</span><div class="step"><button data-n="-1" aria-label="少一格" ${n<2?'disabled':''}>−</button><b>${n} 格</b><button data-n="1" aria-label="多一格" ${ri+n>=R.length?'disabled':''}>+</button></div></div>`:''}
