@@ -1511,7 +1511,8 @@ function rStats(){
     for(const[k,c]of Object.entries(cells)){
       const st=c.d?'ok':c.m?'miss':'todo';
       if(c.c){
-        const rawName=(c.t&&c.t!=='上課'?c.t:bc[k]||'未命名課程').split(' · ')[0].trim()||'未命名課程';
+        const srcName=(c.r&&bc[k])?bc[k]:(c.t&&c.t!=='上課'?c.t:bc[k]||'未命名課程');
+        const rawName=srcName.split(' · ')[0].trim()||'未命名課程';
         const cm=clsMap[rawName]??={n:rawName,ok:0,miss:0,pend:0};
         if(st==='ok'){cm.ok++;clsOk++}
         else if(st==='miss'){cm.miss++;clsMiss++}
