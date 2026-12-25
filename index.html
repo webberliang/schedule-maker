@@ -546,7 +546,7 @@ main{padding-block:12px 96px}
 .att-pill.pend{background:var(--cls-bg);border-color:color-mix(in srgb,var(--cls-bar) 40%,transparent);color:var(--cls-ink)}
 .att-grid{display:grid;gap:8px 24px}
 @media(min-width:860px){.att-grid{grid-template-columns:1fr 1fr}}
-.att-row{display:grid;grid-template-columns:minmax(96px,138px) minmax(0,1fr) 104px;gap:8px;align-items:center;font-size:12.5px}
+.att-row{display:grid;grid-template-columns:minmax(96px,148px) minmax(0,1fr) 120px;gap:8px;align-items:center;font-size:12.5px}
 .att-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-2)}
 
 .hm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
@@ -1498,26 +1498,24 @@ function rStats(){
   const actMap=Object.fromEntries(acts.map(a=>[a.id,{n:a.n,ok:0,miss:0,todo:0}]));
   const clsMap={},bc=baseClasses();
   let totOk=0,totMiss=0,totTodo=0,totMin=0,totAct=0;
-  let clsOk=0,clsMiss=0,clsPend=0,clsOver=0;
+  let clsOk=0,clsMiss=0,clsCover=0,clsBlank=0;
 
   for(const wk of targetWks){
     const d=docs[key(wk)]||blank(),cells=d.cells||{};
     totMin+=Object.values(d.log||{}).reduce((a,l)=>a+(+l.min||0),0);
-    /* 統計固定課表時段被其他行程覆蓋或清空的節數 */
-    for(const bk of Object.keys(bc)){
+    /* 上課出席／翹課統計：只針對固定課表的黃色上課時段；若被其他方格覆蓋（讀書／重疊／安排）或標記 ✕ 即算翹課 */
+    for(const[bk,bname]of Object.entries(bc)){
+      const courseName=String(bname||'未命名課程').split(' · ')[0].trim()||'未命名課程';
+      const cm=clsMap[courseName]??={n:courseName,ok:0,miss:0,cover:0,blank:0};
       const cell=cells[bk];
-      if(!cell||!cell.c)clsOver++;
+      if(!cell){cm.blank++;clsBlank++}
+      else if(cell.r||cell.o){cm.miss++;cm.cover++;clsMiss++;clsCover++}
+      else if(cell.c&&cell.m&&!cell.d){cm.miss++;clsMiss++}
+      else if(cell.c){cm.ok++;clsOk++}
+      else{cm.miss++;cm.cover++;clsMiss++;clsCover++}
     }
     for(const[k,c]of Object.entries(cells)){
       const st=c.d?'ok':c.m?'miss':'todo';
-      if(c.c){
-        const srcName=(c.r&&bc[k])?bc[k]:(c.t&&c.t!=='上課'?c.t:bc[k]||'未命名課程');
-        const rawName=srcName.split(' · ')[0].trim()||'未命名課程';
-        const cm=clsMap[rawName]??={n:rawName,ok:0,miss:0,pend:0};
-        if(st==='ok'){cm.ok++;clsOk++}
-        else if(st==='miss'){cm.miss++;clsMiss++}
-        else{cm.pend++;clsPend++}
-      }
       if(c.o){
         totAct++;
         const aid=groupIdOf(c.s);
@@ -1577,14 +1575,15 @@ function rStats(){
     return`<div class="bar-row-s"><span><b>${esc(s.n)}</b></span><div class="bar-track" title="共 ${tot} 格：照進度 ${s.ok}、沒照 ${s.miss}、待辦 ${s.todo}"><i class="bar-ok" style="width:${s.ok/maxAct*100}%"></i><i class="bar-miss" style="width:${s.miss/maxAct*100}%"></i><i class="bar-todo" style="width:${s.todo/maxAct*100}%;background:var(--free-bar)"></i></div><span class="bar-val">${tot} 格 · ${pct}</span></div>`;
   }).join('');
 
-  /* 上課出席與翹課統計 */
+  /* 上課出席與翹課統計（純黃色未標✕＝出席；被覆蓋或標✕＝翹課） */
   const clsJudged=clsOk+clsMiss,clsRate=clsJudged?Math.round(clsOk/clsJudged*100):null;
-  const clsRows=Object.values(clsMap).sort((a,b)=>b.miss-a.miss||(b.ok+b.miss+b.pend)-(a.ok+a.miss+a.pend));
-  const maxCls=Math.max(1,...clsRows.map(x=>x.ok+x.miss+x.pend));
+  const clsRows=Object.values(clsMap).sort((a,b)=>b.miss-a.miss||(b.ok+b.miss)-(a.ok+a.miss));
+  const maxCls=Math.max(1,...clsRows.map(x=>x.ok+x.miss+x.blank));
   const clsBars=clsRows.map(x=>{
-    const tot=x.ok+x.miss+x.pend,jd=x.ok+x.miss;
-    const valTxt=jd?`出席 ${x.ok}/翹 ${x.miss} · ${Math.round(x.ok/jd*100)}%`:`共 ${tot} 節（未標）`;
-    return`<div class="att-row"><span class="att-name" title="${esc(x.n)}">${esc(x.n)}</span><div class="bar-track" title="${esc(x.n)}：有出席 ${x.ok} 節、翹課 ${x.miss} 節、未標記 ${x.pend} 節"><i class="bar-ok" style="width:${x.ok/maxCls*100}%"></i><i class="bar-miss" style="width:${x.miss/maxCls*100}%"></i><i class="bar-cls" style="width:${x.pend/maxCls*100}%"></i></div><span class="bar-val">${valTxt}</span></div>`;
+    const jd=x.ok+x.miss,pct=jd?Math.round(x.ok/jd*100)+'%':'–';
+    const valTxt=`出席 ${x.ok}/翹 ${x.miss} · ${pct}`;
+    const tip=`${x.n}：有上課 ${x.ok} 節、翹課 ${x.miss} 節（其中被其他行程覆蓋 ${x.cover} 節）${x.blank?`、清空 ${x.blank} 節`:''}`;
+    return`<div class="att-row"><span class="att-name" title="${esc(x.n)}">${esc(x.n)}</span><div class="bar-track" title="${esc(tip)}"><i class="bar-ok" style="width:${x.ok/maxCls*100}%"></i><i class="bar-miss" style="width:${x.miss/maxCls*100}%"></i><i class="bar-cls" style="width:${x.blank/maxCls*100}%"></i></div><span class="bar-val">${valTxt}</span></div>`;
   }).join('');
 
   /* 跨週趨勢圖（按時間由舊到新，點擊直接跳轉該週） */
@@ -1616,24 +1615,25 @@ function rStats(){
     </div>
     <div class="insight"><span>💡</span><span>${insight}</span></div>
     <div class="st-grid">
-      <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度</small></h3>${zoneBars}<div class="hm-grid">${hmCells}</div>
-        <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">時間安排分布（共 ${totAct} 格）<small>非讀書行程</small></h3>${actBars}
-      </div>
+      <div class="st-card"><h3>時段達成率分析<small>綠：照進度 · 紅：沒照進度</small></h3>${zoneBars}<div class="hm-grid">${hmCells}</div></div>
       <div class="st-card"><h3>各科讀書投入與達成率<small>依總排程格數排序</small></h3>${subjBars}
         <h3 style="margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)">跨週趨勢（${trendWks.length} 週）<small>點長條可跳週</small></h3>
         <div class="trend">${trendCols||'<p class="hint">尚無多週資料</p>'}</div>
       </div>
     </div>
     <div class="st-card att-card">
-      <h3>上課出席與翹課統計<small>在時間表對黃色課堂點 ✓ 有出席 / ✕ 翹課 即可累計</small></h3>
+      <h3>上課出席與翹課統計<small>純黃色上課格＝有出席；被其他行程覆蓋或標記 ✕＝翹課</small></h3>
       <div class="att-pills">
-        <span class="att-pill ${clsRate===null?'':clsRate>=80?'ok':clsRate>=60?'pend':'miss'}">出席率 ${clsRate===null?'尚未標記':clsRate+'%'}</span>
+        <span class="att-pill ${clsRate===null?'':clsRate>=80?'ok':clsRate>=60?'pend':'miss'}">出席率 ${clsRate===null?'–':clsRate+'%'}</span>
         <span class="att-pill ok">✓ 有出席 ${clsOk} 節</span>
-        <span class="att-pill miss">✕ 翹課 ${clsMiss} 節</span>
-        <span class="att-pill pend">未標記 ${clsPend} 節</span>
-        ${clsOver?`<span class="att-pill" title="原本固定課表時段被讀書／行程覆蓋或已刪除（如期中考停課、自習）">覆蓋／停課 ${clsOver} 節</span>`:''}
+        <span class="att-pill miss">✕ 翹課 ${clsMiss} 節${clsCover?`（含被覆蓋 ${clsCover} 節）`:''}</span>
+        ${clsBlank?`<span class="att-pill">清空／停課 ${clsBlank} 節</span>`:''}
       </div>
-      <div class="att-grid">${clsBars||'<p class="hint" style="margin:0">目前範圍沒有上課紀錄。</p>'}</div>
+      <div class="att-grid">${clsBars||'<p class="hint" style="margin:0">目前範圍沒有固定課表紀錄。</p>'}</div>
+    </div>
+    <div class="st-card att-card">
+      <h3>時間安排分布（共 ${totAct} 格）<small>非讀書行程</small></h3>
+      ${actBars}
     </div>`;
 }
 
